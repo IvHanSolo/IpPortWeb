@@ -103,6 +103,105 @@ const isVid = o => Boolean(o.embed || /\.(mp4|webm|mov)$/i.test(o.src || ''));
 const isDoc = o => Boolean(/\.(pdf|pptx?)$/i.test(o.src || ''));
 const cap = t => (t ? t[0].toUpperCase() + t.slice(1) : '');
 
+/* --- Dynamic Theme (Dark / Light) + Behind-the-Scene Accessibility --- */
+const mqlLight = window.matchMedia ? matchMedia('(prefers-color-scheme: light)') : null;
+const getSavedTheme = () => {
+  try {
+    const v = localStorage.getItem('ipmode');
+    return v === 'light' || v === 'dark' ? v : null;
+  } catch (_) { return null; }
+};
+let themeMode = getSavedTheme() || (mqlLight && mqlLight.matches ? 'light' : 'dark');
+let liveEl = null;
+
+function announce(msg) {
+  if (!msg || !liveEl) return;
+  liveEl.textContent = '';
+  requestAnimationFrame(() => {
+    if (liveEl) liveEl.textContent = msg;
+  });
+}
+
+function applyTheme(mode, save = false) {
+  themeMode = mode === 'light' ? 'light' : 'dark';
+  document.documentElement.dataset.themeMode = themeMode;
+  const mc = $('meta[name="theme-color"]');
+  if (mc) mc.setAttribute('content', themeMode === 'light' ? '#E6E4DE' : '#060606');
+  const btn = $('#themeToggle');
+  if (btn) {
+    const isLight = themeMode === 'light';
+    btn.setAttribute('aria-pressed', String(isLight));
+    btn.setAttribute('aria-label', isLight ? 'Switch to dark mode' : 'Switch to light mode');
+    btn.title = isLight ? 'Switch to dark mode' : 'Switch to light mode';
+    const lbl = $('.tt-lbl', btn);
+    if (lbl) lbl.textContent = isLight ? 'Dark' : 'Light';
+  }
+  if (save) {
+    try { localStorage.setItem('ipmode', themeMode); } catch (_) {}
+  }
+}
+
+(() => {
+  applyTheme(themeMode, false);
+  if (mqlLight && mqlLight.addEventListener) {
+    mqlLight.addEventListener('change', e => {
+      if (!getSavedTheme()) applyTheme(e.matches ? 'light' : 'dark', false);
+    });
+  }
+
+  const skip = document.createElement('a');
+  skip.className = 'sr-skip';
+  skip.href = '#R';
+  skip.textContent = 'Skip to main content';
+  skip.onclick = e => {
+    e.preventDefault();
+    const tgt = $('#R');
+    if (tgt) {
+      tgt.setAttribute('tabindex', '-1');
+      tgt.focus({ preventScroll: false });
+    }
+  };
+  document.body.prepend(skip);
+
+  liveEl = document.createElement('div');
+  liveEl.id = 'a11y-live';
+  liveEl.className = 'sr-only';
+  liveEl.setAttribute('aria-live', 'polite');
+  liveEl.setAttribute('aria-atomic', 'true');
+  document.body.appendChild(liveEl);
+
+  const tb = document.createElement('button');
+  tb.type = 'button';
+  tb.id = 'themeToggle';
+  tb.className = 'theme-toggle';
+  tb.innerHTML =
+    '<svg class="tt-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.4M12 19.6V22M4.93 4.93l1.7 1.7M17.37 17.37l1.7 1.7M2 12h2.4M19.6 12H22M4.93 19.07l1.7-1.7M17.37 6.63l1.7-1.7"/></svg>' +
+    '<svg class="tt-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.354 15.354A9 9 0 0 1 8.646 3.646 9.003 9.003 0 0 0 12 21a9.003 9.003 0 0 0 8.354-5.646z"/></svg>' +
+    '<span class="tt-lbl"></span>';
+  tb.onclick = e => {
+    e.stopPropagation();
+    const next = themeMode === 'light' ? 'dark' : 'light';
+    applyTheme(next, true);
+    announce('Switched to ' + next + ' mode');
+  };
+  document.body.appendChild(tb);
+  applyTheme(themeMode, false);
+
+  const shEl = $('#sheet');
+  const lPage = $('#L');
+  const rPage = $('#R');
+  if (shEl) shEl.setAttribute('role', 'main');
+  if (lPage) {
+    lPage.setAttribute('role', 'region');
+    lPage.setAttribute('aria-label', 'Page overview and filters');
+  }
+  if (rPage) {
+    rPage.setAttribute('role', 'region');
+    rPage.setAttribute('aria-label', 'Main showcase');
+    rPage.setAttribute('tabindex', '-1');
+  }
+})();
+
 const norm = (x, b = {}) => {
   const o = typeof x === 'string' ? { src: x } : { ...x };
   if (o.src && b.folder && !/^(https?:|\/|data:)/.test(o.src)) {
@@ -141,7 +240,8 @@ const tl = (o, r) => {
   } else {
     inner = `<span>${lab(o)}</span>`;
   }
-  return `<button class="tile${mpClass}" data-r="${r}" aria-label="Open ${esc(o.title)}"${pdfAttr}>${inner}</button>`;
+  const aLbl = o.desc ? `Open ${o.title}: ${o.desc}` : `Open ${o.title}`;
+  return `<button class="tile${mpClass}" data-r="${r}" aria-label="${esc(aLbl)}"${pdfAttr}>${inner}</button>`;
 };
 
 const ytid = u => {
@@ -169,7 +269,7 @@ const WR = () => [
 ];
 
 const MAG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>';
-const sbar = () => `<form class="sbar" role="search"><button type="button" class="mag" aria-label="Search the book" aria-expanded="false">${MAG}</button><input type="search" id="q" placeholder="Describe an image, or search titles & albums" aria-label="Search" autocomplete="off"><div class="sres" hidden></div></form>`;
+const sbar = () => `<form class="sbar" role="search"><button type="button" class="mag" aria-label="Search the book" aria-expanded="false" aria-controls="q-results">${MAG}</button><input type="search" id="q" placeholder="Describe an image, or search titles & albums" aria-label="Search images, descriptions, titles, and albums" autocomplete="off" aria-controls="q-results"><div class="sres" id="q-results" role="listbox" aria-label="Search results" hidden></div></form>`;
 const sub = `<a class="btn" href="${SUB}" target="_blank" rel="noopener">Read on Substack</a>`;
 
 const otherParentSp = s => {
@@ -265,8 +365,8 @@ const B = {
     const photoItems = all.filter(t => t.o.src);
     const mixedItems = shuf(photoItems.slice());
     const tilesAll = mixedItems.map((t, i) => `
-<button type="button" class="bt" data-r="${t.id}" data-o="${i}" data-vf="${esc(t.al)}" data-tags="${esc([t.al, ...(t.o.tags || [])].join(','))}" style="--rt:${RT[i % 8]}deg">
-  <img src="${esc(t.o.src)}" alt="${esc(t.o.title)}" loading="lazy" draggable="false">
+<button type="button" class="bt" data-r="${t.id}" data-o="${i}" data-vf="${esc(t.al)}" data-tags="${esc([t.al, ...(t.o.tags || [])].join(','))}" aria-label="${esc((t.o.title || '') + (t.o.desc ? ': ' + t.o.desc : ''))}" style="--rt:${RT[i % 8]}deg">
+  <img src="${esc(t.o.src)}" alt="${esc(t.o.desc ? `${t.o.title} — ${t.o.desc}` : t.o.title)}" loading="lazy" draggable="false">
   <span class="cap"><small>${esc(t.al)}</small><b>${esc(t.o.title)}</b></span>
 </button>`.trim()).join('');
 
@@ -482,9 +582,9 @@ const B = {
 
 const emb = u => {
   let m = String(u || '').match(/(?:youtu\.be\/|v=|embed\/)([\w-]{11})/);
-  if (m) return 'https://www.youtube.com/embed/' + m[1];
+  if (m) return 'https://www.youtube.com/embed/' + m[1] + '?cc_load_policy=1&cc_lang_pref=en';
   m = String(u || '').match(/vimeo\.com\/(?:video\/)?(\d+)/);
-  return m ? 'https://player.vimeo.com/video/' + m[1] : u;
+  return m ? 'https://player.vimeo.com/video/' + m[1] + '?texttrack=en' : u;
 };
 
 const WP = [[4, 6, 30, -3], [38, 4, 26, 2], [68, 8, 26, -2], [8, 44, 24, 3], [38, 38, 30, -1.5], [70, 44, 24, 2.5], [18, 72, 28, -2], [54, 70, 30, 1.5]];
@@ -599,7 +699,7 @@ function pick(t) {
   <p class="d">This only changes your own wall, on this device. Press Mix under the wall for a new mix, or Reset to restore positions.</p>
   <div class="pk-actions">
     <label class="btn">Upload from my device<input type="file" accept="image/*" hidden></label>
-    <button type="button" class="btn btn-lock${isLocked ? ' is-locked' : ''}" data-lock="${t.dataset.i}">${isLocked ? lockSvg + ' Locked' : unlockSvg + ' Lock picture'}</button>
+    <button type="button" class="btn btn-lock${isLocked ? ' is-locked' : ''}" aria-pressed="${isLocked}" data-lock="${t.dataset.i}">${isLocked ? lockSvg + ' Locked' : unlockSvg + ' Lock picture'}</button>
   </div>
   <div class="grid">
     ${ph.map(o => `<button class="tile" data-u="${esc(o.src)}"><img src="${esc(o.src)}" alt="${esc(o.title)}"></button>`).join('') || '<p class="d">Portfolio photos will appear here once they are added.</p>'}
@@ -640,8 +740,10 @@ function pick(t) {
         localStorage.setItem('ipwalllocked', JSON.stringify(lState));
       } catch (_) {}
       lk.innerHTML = willLock ? lockSvg + ' Locked' : unlockSvg + ' Lock picture';
+      lk.setAttribute('aria-pressed', String(willLock));
       lk.classList.toggle('is-locked', willLock);
       t.classList.toggle('is-locked', willLock);
+      announce(willLock ? 'Picture locked on photo wall' : 'Picture unlocked');
       return;
     }
     const u = ev.target.closest('[data-u]');
@@ -1069,6 +1171,39 @@ document.addEventListener('touchend', e => {
   setTimeout(() => (moved = false), 60);
 }, { passive: false });
 
+document.addEventListener('keydown', e => {
+  const w = e.target && e.target.closest && e.target.closest('.wall .wi');
+  if (!w || open()) return;
+  if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', '+', '=', '-', '_', '[', ']'].includes(e.key)) {
+    e.preventDefault();
+    const cs = getComputedStyle(w);
+    const pr = w.parentElement ? w.parentElement.getBoundingClientRect() : { width: 600, height: 400 };
+    let lPct = parseFloat(w.style.left || cs.getPropertyValue('--l') || '10') || 10;
+    let tPct = parseFloat(w.style.top || cs.getPropertyValue('--t') || '10') || 10;
+    let wPct = parseFloat(w.style.width || cs.getPropertyValue('--w') || '26') || 26;
+    let deg = parseFloat(w.style.rotate || cs.getPropertyValue('--rt') || '0') || 0;
+    const step = e.shiftKey ? 5 : 2;
+    if (e.key === 'ArrowLeft') lPct = Math.max(0, lPct - step);
+    else if (e.key === 'ArrowRight') lPct = Math.min(90, lPct + step);
+    else if (e.key === 'ArrowUp') tPct = Math.max(0, tPct - step);
+    else if (e.key === 'ArrowDown') tPct = Math.min(85, tPct + step);
+    else if (e.key === '+' || e.key === '=') wPct = Math.min(60, wPct + 2);
+    else if (e.key === '-' || e.key === '_') wPct = Math.max(12, wPct - 2);
+    else if (e.key === '[') deg = Math.round(deg - 5);
+    else if (e.key === ']') deg = Math.round(deg + 5);
+    w.style.left = lPct.toFixed(1) + '%';
+    w.style.top = tPct.toFixed(1) + '%';
+    w.style.width = wPct.toFixed(1) + '%';
+    w.style.rotate = deg + 'deg';
+    w.style.setProperty('--l', w.style.left);
+    w.style.setProperty('--t', w.style.top);
+    w.style.setProperty('--w', w.style.width);
+    w.style.setProperty('--rt', deg + 'deg');
+    saveWallState();
+    announce(`${w.getAttribute('aria-label') || 'Photo'}: left ${Math.round(lPct)}%, top ${Math.round(tPct)}%, width ${Math.round(wPct)}%, rotated ${deg} degrees`);
+  }
+});
+
 document.addEventListener('dblclick', e => {
   if (e.target.closest && e.target.closest('[data-h]')) return;
   const w = e.target.closest && e.target.closest('.wall .wi');
@@ -1209,6 +1344,12 @@ function render(v, s = 0) {
   R.innerHTML = (v === 'cover' ? '<div class="dots"></div><div class="cover-frame" aria-hidden="true"></div>' : '') + '<div class="sc' + nsR + '">' + '' + (r === '@toc' ? toc() : r.replace('@wall', renderCwall)) + `</div>${v === 'thanks' ? TKN : ''}${SO ? '' : (i < order.length - 1 || s < n - 1) ? EG(1) : ''}`;
 
   $('#top').innerHTML = nb(i, names[v] + (n > 1 ? ` ${s + 1}/${n}` : ''), s);
+  const secTitle = names[v] + (n > 1 ? `, page ${s + 1} of ${n}` : '');
+  R.setAttribute('aria-label', secTitle + ' content');
+  $$('.chip[data-vfilter],.chip[data-wfilter],.chip[data-towall]').forEach(c => {
+    c.setAttribute('aria-pressed', String(c.classList.contains('on')));
+  });
+  if (!pending) announce(secTitle);
   $$('#tabs a').forEach(a => a.toggleAttribute('aria-current', a.dataset.v === v));
 
   const dotCount = innerWidth < 900 ? 8 : 12;
@@ -1551,7 +1692,7 @@ addEventListener('keydown', e => {
 });
 
 /* ---- flip gestures: swipe up/down on phones, drag / trackpad / arrows on desktop ---- */
-const NOFLIP = '.rd,iframe,.wall,.wallw,.lb,.vfs,.afs,input,textarea,select,.sres,.sbar,.pk';
+const NOFLIP = '.rd,iframe,.wall,.wallw,.lb,.vfs,.afs,input,textarea,select,.sres,.sbar,.pk,.theme-toggle,.sr-skip';
 const REF = 230;
 const ptr = document.createElement('div');
 ptr.className = 'ptr';
@@ -1792,6 +1933,7 @@ function ovOpen(kind, html, from) {
     ], { duration: 380, easing: 'cubic-bezier(.2,.8,.2,1)' });
   }
 
+  el.setAttribute('aria-label', kind === 'v' ? 'Video player dialog' : kind === 'c' ? 'Profile details dialog' : 'Album collection dialog');
   $('.x', el).focus();
   return el;
 }
@@ -1807,10 +1949,12 @@ function vShow(n) {
   const el = ovEl;
 
   $('.vst', el).innerHTML = e
-    ? `<iframe src="${esc(e)}" title="${esc(o.title)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`
+    ? `<iframe src="${esc(e)}" title="${esc(o.title)} (captions enabled when available)" aria-label="${esc(o.title)} video player" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`
     : '<div class="ph">Add a YouTube or Vimeo link for this video</div>';
 
-  $('.vi', el).innerHTML = `<small>${esc(o._al || '')}</small><h2>${esc(o.title)}</h2>${o.desc ? `<p>${esc(o.desc)}</p>` : ''}<span class="vn">${ovI + 1} / ${l.length}</span>`;
+  const trNote = o.transcript ? `<details class="a11y-tr"><summary>Transcript</summary><p>${esc(o.transcript)}</p></details>` : '';
+  $('.vi', el).innerHTML = `<small>${esc(o._al || '')}</small><h2>${esc(o.title)}</h2>${o.desc ? `<p>${esc(o.desc)}</p>` : ''}${trNote}<span class="vn">${ovI + 1} / ${l.length}</span>${o.embed ? '<span class="sr-only">Closed captions enabled by default when available.</span>' : ''}`;
+  announce(`Video ${ovI + 1} of ${l.length}: ${o.title}`);
 }
 
 function watch(b) {
@@ -1819,7 +1963,7 @@ function watch(b) {
   if (open()) close(false);
   ovOpen(
     'v',
-    `<div class="vm"><div class="vst"><iframe src="${esc(embA(u))}" title="${esc(t)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div><div class="vi"><small>Film</small><h2>${esc(t)}</h2></div></div>`,
+    `<div class="vm"><div class="vst"><iframe src="${esc(embA(u))}" title="${esc(t)} (captions enabled when available)" aria-label="${esc(t)} video player" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div><div class="vi"><small>Film</small><h2>${esc(t)}</h2><span class="sr-only">Closed captions enabled by default when available.</span></div></div>`,
     b
   );
 }
@@ -1938,6 +2082,10 @@ document.addEventListener('click', e => {
       t.hidden = !matches;
     });
 
+    const allChips = container ? $$('[data-vfilter]', container) : $$('[data-vfilter]');
+    allChips.forEach(c => c.setAttribute('aria-pressed', String(c.classList.contains('on'))));
+    const shownCount = $$('#vboard .bt').filter(t => !t.hidden).length;
+    announce(`Showing ${shownCount} item${shownCount === 1 ? '' : 's'}`);
     ordBoard();
     return;
   }
@@ -2019,13 +2167,14 @@ function show(n) {
   } else if (w) {
     m = '<div class="ph">PDF preview</div>';
   } else if (o.embed) {
-    m = `<iframe src="${esc(emb(o.embed))}" title="${esc(o.title)}" allowfullscreen></iframe>`;
+    m = `<iframe src="${esc(emb(o.embed))}" title="${esc(o.title)} (captions enabled when available)" aria-label="${esc(o.title)} video player" allowfullscreen></iframe>`;
   } else if (o.src) {
+    const capUrl = o.captions || o.subtitles || '';
     m = /\.(mp4|webm|mov)$/i.test(o.src)
-      ? `<video src="${esc(o.src)}" controls></video>`
+      ? `<video src="${esc(o.src)}" aria-label="${esc(o.title)}" controls>${capUrl ? `<track kind="captions" src="${esc(capUrl)}" srclang="en" label="English" default>` : ''}</video>`
       : isDoc(o)
       ? '<div class="ph">Export to PDF to preview</div>'
-      : `<img src="${esc(o.src)}" alt="${esc(o.title)}"><span class="lb-wm" aria-hidden="true">ip</span>`;
+      : `<img src="${esc(o.src)}" alt="${esc(o.desc ? `${o.title} — ${o.desc}` : o.title)}"><span class="lb-wm" aria-hidden="true">ip</span>`;
   } else {
     m = `<div class="ph">${lab(o)} placeholder</div>`;
   }
@@ -2051,6 +2200,7 @@ function show(n) {
   $('.panel', lb).innerHTML =
     `<h2>${esc(o.title)}</h2>` +
     (o.desc ? `<p class="d">${esc(o.desc)}</p>` : '') +
+    (o.transcript ? `<details class="a11y-tr"><summary>Transcript</summary><p>${esc(o.transcript)}</p></details>` : '') +
     exifHtml(o) +
     textParagraphs +
     (pv ? '<p class="vn pgn"></p>' : '') +
@@ -2059,6 +2209,8 @@ function show(n) {
     (pv ? '<nav class="pnav" aria-label="Headings" hidden><h3>Contents</h3><ol></ol></nav>' : '') +
     (o.url ? `<p><a href="${esc(o.url)}" target="_blank" rel="noopener">Open original</a></p>` : '');
 
+  if (lb) lb.setAttribute('aria-label', `${o.title} (${idx + 1} of ${l.length})`);
+  announce(`Viewing ${idx + 1} of ${l.length}: ${o.title}`);
   $('.panel', lb).scrollTop = 0;
   if (pv) pdfRead($('.pdfv', st), pv);
 }
@@ -2219,6 +2371,7 @@ document.addEventListener('click', e => {
       w.style.setProperty('--ar', AR[i % 4]);
       w.classList.remove('is-selected', 'is-interacting', 'is-rotating');
     });
+    announce('Photo wall reset to default layout');
     return;
   }
   if (e.target.closest('[data-mix]')) {
@@ -2237,6 +2390,7 @@ document.addEventListener('click', e => {
     } catch (_) {}
     wallAlbum = null;
     mixWall(true);
+    announce('Photo wall shuffled');
     return;
   }
   const CC = e.target.closest('[data-cr]');
@@ -2429,10 +2583,11 @@ function find(t) {
     ? h.map(o => {
         const th = hitThumb(o);
         const desc = o.desc || o._alDesc || '';
-        return `<button type="button" class="hit${th ? ' has-thumb' : ''}" data-hit="${REG.indexOf(o)}"><span class="hit-body"><b>${esc(o.title)}</b><small>${esc(pth(o))}</small>${desc ? `<span class="hit-desc">${esc(desc)}</span>` : ''}</span>${th ? `<span class="hit-thumb"><img src="${esc(th)}" alt="" loading="lazy" draggable="false"></span>` : ''}</button>`;
+        return `<button type="button" role="option" class="hit${th ? ' has-thumb' : ''}" data-hit="${REG.indexOf(o)}"><span class="hit-body"><b>${esc(o.title)}</b><small>${esc(pth(o))}</small>${desc ? `<span class="hit-desc">${esc(desc)}</span>` : ''}</span>${th ? `<span class="hit-thumb"><img src="${esc(th)}" alt="" loading="lazy" draggable="false"></span>` : ''}</button>`;
       }).join('')
     : '<p>No matches. Try describing the subject, mood, or folder.</p>';
   b.hidden = false;
+  announce(h.length ? `${h.length} search result${h.length === 1 ? '' : 's'} available` : 'No search results found');
 }
 
 const shut = f => {
@@ -2492,11 +2647,25 @@ document.addEventListener('keydown', e => {
     const f = $('.sbar');
     if (f) openS(f);
   }
-  if (e.key === 'Escape' && e.target.id === 'q') {
+  if (e.target.id === 'q' || (e.target.closest && e.target.closest('.sres'))) {
     const f = e.target.closest('.sbar');
-    e.target.value = '';
-    $('.sres', f).hidden = true;
-    shut(f);
+    if (e.key === 'Escape') {
+      const inp = $('#q', f);
+      if (inp) { inp.value = ''; inp.focus(); }
+      $('.sres', f).hidden = true;
+      shut(f);
+      return;
+    }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      const hits = $$('.hit', f);
+      if (!hits.length) return;
+      e.preventDefault();
+      const ci = hits.indexOf(document.activeElement);
+      const next = e.key === 'ArrowDown'
+        ? (ci < 0 ? 0 : (ci + 1) % hits.length)
+        : (ci <= 0 ? hits.length - 1 : ci - 1);
+      hits[next].focus();
+    }
   }
 });
 
@@ -2896,7 +3065,7 @@ function cwall() {
   return C.map(c => `
 <div class="cwc">
   ${c.t.map(({ o, k, im, r, nat, y }) => `
-    <button type="button" class="cw" data-cw="${REG.indexOf(o)}"${im ? '' : ' data-lt="1"'} aria-label="Open ${esc(o.title)}"${r ? ` style="aspect-ratio:${r}"` : ''}>
+    <button type="button" class="cw" data-cw="${REG.indexOf(o)}"${im ? '' : ' data-lt="1"'} aria-label="${esc('Open ' + o.title + (o.desc ? ' — ' + o.desc : ''))}"${r ? ` style="aspect-ratio:${r}"` : ''}>
       ${im
         ? `<img src="${esc(im)}" alt="" loading="${y < 3 ? 'eager' : 'lazy'}" decoding="async" draggable="false"${nat ? ' onload="this.parentNode.style.aspectRatio=this.naturalWidth+\'/\'+this.naturalHeight"' : ''}>`
         : `<span class="cwsc"><b>${esc(o.title)}</b><small>${esc(k)}</small></span>`}
@@ -3021,7 +3190,7 @@ function updateToTop() {
     toTopBtn.id = 'btnToTop';
     toTopBtn.className = 'btn-to-top';
     toTopBtn.setAttribute('aria-label', 'Back to top');
-    toTopBtn.innerHTML = '<span>To the top ↑</span>';
+    toTopBtn.innerHTML = '<span>To the top</span>';
     toTopBtn.onclick = e => {
       e.preventDefault();
       e.stopPropagation();
@@ -3635,8 +3804,11 @@ function rOpen(t) {
     rd.setAttribute('role', 'dialog');
     rd.setAttribute('aria-modal', 'true');
     try {
-      rd.classList.toggle('dk', localStorage.getItem('iprd') === 'dark');
-    } catch (_) {}
+      const rPref = localStorage.getItem('iprd');
+      rd.classList.toggle('dk', rPref ? rPref === 'dark' : themeMode === 'dark');
+    } catch (_) {
+      rd.classList.toggle('dk', themeMode === 'dark');
+    }
     rd.innerHTML = '<button class="rx" aria-label="Close reader">×</button><div class="rtools"><button type="button" class="rtb rth"></button><a class="rtb rdl" download></a></div><div class="rs"><div class="rv"><div class="rt"></div></div></div><div class="rb"><button class="rp" aria-label="Previous page">‹</button><span class="rn"></span><button class="rq" aria-label="Next page">›</button></div><div class="rl"><button class="rpp">‹ Previous piece</button><button class="rnp">Next piece ›</button></div>';
     rd.onclick = e => {
       if (e.target.closest('.rth')) {
@@ -3814,11 +3986,17 @@ document.addEventListener('click', e => {
   const c = e.target.closest('[data-wfilter]');
   if (!c) return;
   const f = c.dataset.wfilter;
-  $$('[data-wfilter]').forEach(x => x.classList.toggle('on', x === c));
+  $$('[data-wfilter]').forEach(x => {
+    const on = x === c;
+    x.classList.toggle('on', on);
+    x.setAttribute('aria-pressed', String(on));
+  });
   const ws = $$('.wk[data-tags]');
   ws.forEach(w => (w.hidden = Boolean(f && !w.dataset.tags.split('|').includes(f))));
+  const visW = ws.filter(w => !w.hidden).length;
   const em = $('.wke');
-  if (em) em.hidden = ws.some(w => !w.hidden);
+  if (em) em.hidden = visW > 0;
+  announce(`Showing ${visW} writing piece${visW === 1 ? '' : 's'}`);
 });
 
 function pdfRead(el, u) {

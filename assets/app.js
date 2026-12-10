@@ -2699,7 +2699,8 @@ const fontsQuick = (document.fonts && document.fonts.load && document.fonts.stat
   ? Promise.race([
       Promise.all([
         '400 1em "Champagne & Limousines"',
-        '400 1em "Playfair Display"'
+        '400 1em "Playfair Display"',
+        '400 1em "Cravelo DEMO"'
       ].map(f => document.fonts.load(f).catch(() => 0))),
       new Promise(r => setTimeout(r, 90))
     ])

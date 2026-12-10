@@ -9,7 +9,8 @@
 @font-face{font-family:"Playfair Display";src:url("fonts/PlayfairDisplay-BoldItalic.ttf") format("truetype");font-weight:700;font-style:italic;font-display:swap}
 @font-face{font-family:"Playfair Display";src:url("fonts/PlayfairDisplay-Black.ttf") format("truetype");font-weight:900;font-style:normal;font-display:swap}
 @font-face{font-family:"Playfair Display";src:url("fonts/PlayfairDisplay-BlackItalic.ttf") format("truetype");font-weight:900;font-style:italic;font-display:swap}
-:root{--f-sub:"Playfair Display",Georgia,"Times New Roman",serif;--o:#FF5A1F;--f-head:"Champagne & Limousines",Georgia,serif;--f-body:"Champagne & Limousines",Georgia,serif;--f-hand:"Champagne & Limousines",Georgia,serif;--disp:var(--f-head);--f-title:var(--f-head);--f-text:var(--f-body);--f-note:var(--f-hand);--bg:#060606;color-scheme:dark;
+@font-face{font-family:"Cravelo DEMO";src:url("fonts/Cravelo-DEMO.otf") format("opentype");font-weight:400;font-style:normal;font-display:swap}
+:root{--f-sub:"Playfair Display",Georgia,"Times New Roman",serif;--f-sub-body:"Cravelo DEMO","Playfair Display",Georgia,"Times New Roman",serif;--o:#FF5A1F;--f-head:"Champagne & Limousines",Georgia,serif;--f-body:"Champagne & Limousines",Georgia,serif;--f-hand:"Champagne & Limousines",Georgia,serif;--disp:var(--f-head);--f-title:var(--f-head);--f-text:var(--f-body);--f-note:var(--f-hand);--bg:#060606;color-scheme:dark;
 --spv:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='28'%3E%3Ccircle cx='5' cy='13.5' r='3.2' fill='%23000'/%3E%3Ccircle cx='39' cy='13.5' r='3.2' fill='%23000'/%3E%3Crect x='4' y='9' width='36' height='9' rx='4.5' fill='none' stroke='%23c8c8c2' stroke-width='2.6'/%3E%3Crect x='6' y='10.2' width='32' height='2.6' rx='1.3' fill='%23fff' opacity='.4'/%3E%3C/svg%3E");
 --sph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='44'%3E%3Ccircle cx='13.5' cy='5' r='3.2' fill='%23000'/%3E%3Ccircle cx='13.5' cy='39' r='3.2' fill='%23000'/%3E%3Crect x='9' y='4' width='9' height='36' rx='4.5' fill='none' stroke='%23c8c8c2' stroke-width='2.6'/%3E%3Crect x='10.2' y='6' width='2.6' height='32' rx='1.3' fill='%23fff' opacity='.4'/%3E%3C/svg%3E")}
 *{box-sizing:border-box}html,body{height:100%}
@@ -75,7 +76,7 @@ h2{font:400 2rem/1.1 var(--f-head);margin:0 0 .6rem}h3{font:400 1.4rem var(--f-h
 .mag{position:absolute;left:0;top:0;width:2.8rem;height:2.8rem;border-radius:50%;border:0;background:var(--o);color:#111;cursor:pointer;display:grid;place-items:center;z-index:2;transition:transform .3s}.mag:hover{transform:rotate(-12deg) scale(1.08)}
 .mag svg{width:1.4rem;height:1.4rem}
 .sres{position:absolute;left:0;right:0;top:calc(100% + 6px);background:var(--paper);color:var(--ink);border:2px solid var(--o);border-radius:14px;max-height:52vh;overflow:auto;box-shadow:0 14px 30px rgba(0,0,0,.45);scrollbar-width:thin;scrollbar-color:var(--o) color-mix(in srgb,var(--ink) 14%,transparent)}.sres::-webkit-scrollbar{width:8px}.sres::-webkit-scrollbar-track{background:color-mix(in srgb,var(--ink) 12%,transparent);border-radius:8px}.sres::-webkit-scrollbar-thumb{background:var(--o);border-radius:8px}.sres p{margin:0;padding:.8rem .9rem;color:var(--mut)}
-.hit{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);color:inherit;padding:.62rem .85rem;cursor:pointer;transition:background .15s}.hit.has-thumb{display:flex;align-items:center;justify-content:space-between;gap:.75rem}.hit-body{flex:1;min-width:0;display:block}.hit:hover,.hit:focus-visible{background:color-mix(in srgb,var(--o) 18%,transparent)}.hit b{display:block;font:400 1.15rem/1.18 var(--f-head)}.hit small{display:block;color:var(--mut);font-size:.86rem;margin-top:.12rem}.hit-desc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:color-mix(in srgb,var(--ink) 74%,transparent);font:italic .84rem/1.3 var(--f-sub);margin-top:.22rem}.hit-thumb{flex:none;width:54px;height:54px;border-radius:6px;overflow:hidden;border:1.5px solid var(--line);background:#1a1a1a;transition:border-color .15s,transform .15s}.hit-thumb img{width:100%;height:100%;object-fit:cover;display:block}.hit:hover .hit-thumb,.hit:focus-visible .hit-thumb{border-color:var(--o);transform:scale(1.04)}
+.hit{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);color:inherit;padding:.62rem .85rem;cursor:pointer;transition:background .15s}.hit.has-thumb{display:flex;align-items:center;justify-content:space-between;gap:.75rem}.hit-body{flex:1;min-width:0;display:block}.hit:hover,.hit:focus-visible{background:color-mix(in srgb,var(--o) 18%,transparent)}.hit b{display:block;font:400 1.15rem/1.18 var(--f-head)}.hit small{display:block;color:var(--mut);font-size:.86rem;margin-top:.12rem}.hit-desc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:color-mix(in srgb,var(--ink) 74%,transparent);font:italic .84rem/1.3 var(--f-sub-body);margin-top:.22rem}.hit-thumb{flex:none;width:54px;height:54px;border-radius:6px;overflow:hidden;border:1.5px solid var(--line);background:#1a1a1a;transition:border-color .15s,transform .15s}.hit-thumb img{width:100%;height:100%;object-fit:cover;display:block}.hit:hover .hit-thumb,.hit:focus-visible .hit-thumb{border-color:var(--o);transform:scale(1.04)}
 .folders{display:grid;gap:.9rem;margin-top:1.6rem}
 .fold{position:relative;text-align:left;border:2px solid var(--ink);border-radius:2px 14px 14px 14px;background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--ink);padding:1rem 1.1rem;cursor:pointer;margin-top:.7rem;transition:transform .3s,border-color .3s}
 .fold::before{content:"";position:absolute;left:-2px;top:-.7rem;width:42%;height:.7rem;border:2px solid var(--ink);border-bottom:0;border-radius:8px 8px 0 0;background:inherit;transition:border-color .3s}
@@ -476,9 +477,10 @@ body.nt{padding-left:2.5vw}
 
 
 /* ================= Typography System ================= */
-/* Champagne & Limousines = headings, buttons, body.  Playfair Display = descriptions and subtexts.
-   Special thanks keeps Newsreader; only the group headings there use Playfair. */
-.lede,.item p,.fold span,.note em,.note small,.crumb,.bh,.alb>span,.wh,.pnote p,.bt .cap small,.vi small,.vi p,.ah small,.ah p,.rdd,.cvh,.org,.ptr{font-family:var(--f-sub)}
+/* Champagne & Limousines = headings, buttons, body.  Cravelo DEMO (Playfair Display fallback) = serif body/description texts.
+   Playfair Display = titles, tabs, chips, labels.  Special thanks keeps Newsreader; only the group headings there use Playfair. */
+.lede,.item p,.fold span,.note em,.bh,.wh,.pnote p,.vi p,.ah p,.rdd,.cvh{font-family:var(--f-sub-body)}
+.note small,.crumb,.alb>span,.bt .cap small,.vi small,.ah small,.org,.ptr{font-family:var(--f-sub)}
 .lede{font-size:calc(1.1rem*var(--k));line-height:1.5}
 .item p{font-size:calc(.98rem*var(--k))}
 .fold span{font-size:calc(.95rem*var(--k))}
@@ -525,7 +527,7 @@ body.nt{padding-bottom:env(safe-area-inset-bottom,0px)!important}
 .book.solo .r[data-theme=cover] .sc{flex:1 1 auto;min-height:0;display:block;margin:0!important;padding:.8rem .6rem!important}
 .wkw{grid-template-columns:repeat(2,1fr)}
 }
-.wk p{font-family:var(--f-sub)}
+.wk p{font-family:var(--f-sub-body)}
 
 /* --- Writing Card Actions & In-Book Reader --- */
 .wk .wkb{display:flex;gap:.4rem;margin-top:auto;padding-top:.7rem}
@@ -597,7 +599,7 @@ body.nt{padding-bottom:env(safe-area-inset-bottom,0px)!important}
 .folders .fold:hover{transform:translateY(-3px) rotate(-.6deg);border-color:var(--o);box-shadow:0 8px 20px rgba(0,0,0,.25)}
 .folders .fold:hover::before{border-color:var(--o)}
 .folders .fold b{display:block;font:700 clamp(.7rem,1.4vw,1.05rem)/1.15 var(--f-sub);letter-spacing:0;color:var(--ink);white-space:normal!important;word-break:keep-all!important;overflow-wrap:normal!important;hyphens:none!important}
-.folders .fold span{display:block;color:var(--mut);font:italic .78rem/1.3 var(--f-sub);margin-top:.3rem;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:normal;overflow-wrap:normal}
+.folders .fold span{display:block;color:var(--mut);font:italic .78rem/1.3 var(--f-sub-body);margin-top:.3rem;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:normal;overflow-wrap:normal}
 .folders .fold small{display:block;color:var(--o);font:600 .78rem var(--f-sub);margin-top:auto;padding-top:.35rem}
 @media(max-width:900px){
   .folders{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:.55rem .38rem!important;margin-top:.8rem}
@@ -688,7 +690,7 @@ body.nt{padding-bottom:env(safe-area-inset-bottom,0px)!important}
  .cwn h1{font-size:clamp(2.7rem,9.5vw,4rem);line-height:1.06;white-space:normal}
  .cwn .lede{font-size:clamp(1.15rem,4.2vw,1.38rem);letter-spacing:.02em}
  .cwn .cvb{padding:.7rem 2.2rem;font-size:1.25rem;font-weight:700;margin-top:.5rem;border-radius:999px;box-shadow:0 4px 18px rgba(0,0,0,.45)}
- .cwn .cvh{display:block;margin:.9rem auto 0;max-width:21em;font:italic clamp(.92rem,3.4vw,1.05rem)/1.45 var(--f-sub);color:#f2f2ef}
+ .cwn .cvh{display:block;margin:.9rem auto 0;max-width:21em;font:italic clamp(.92rem,3.4vw,1.05rem)/1.45 var(--f-sub-body);color:#f2f2ef}
 }
 /* --- Breadcrumb Search & Profile Overlays --- */
 @media(min-width:901px){.cwn .lede{font-size:1.4rem;font-weight:600}.cwn .cvb{font-size:1.25rem}}
@@ -708,12 +710,12 @@ body.nt{padding-bottom:env(safe-area-inset-bottom,0px)!important}
 .cvd{width:min(100%,42rem);max-height:84vh;overflow:auto;padding:1.6rem 1.8rem;background:#151210;border:2px solid var(--o);border-radius:12px;scrollbar-width:thin}
 .cvd h2{margin:0 0 .8rem;font:400 2rem var(--f-head)}
 .cvd h3{margin:1.2rem 0 .5rem;font:700 1rem var(--f-sub);color:var(--o)}
-.cve{margin:0 0 1rem}.cve b{display:block;font:700 1.1rem/1.25 var(--f-sub)}.cve span{display:block;font:400 1rem/1.35 var(--f-sub)}.cve em{display:block;font:italic .9rem var(--f-sub);color:#b5aca2}.cve p{margin:.35rem 0 0;font:400 .98rem/1.4 var(--f-sub)}
-.cvd ul{margin:.4rem 0 0;padding-left:1.15rem}.cvd li{margin:.2rem 0;font:400 .98rem/1.4 var(--f-sub);color:#F2F2EF}
+.cve{margin:0 0 1rem}.cve b{display:block;font:700 1.1rem/1.25 var(--f-sub)}.cve span{display:block;font:400 1rem/1.35 var(--f-sub)}.cve em{display:block;font:italic .9rem var(--f-sub);color:#b5aca2}.cve p{margin:.35rem 0 0;font:400 .98rem/1.4 var(--f-sub-body)}
+.cvd ul{margin:.4rem 0 0;padding-left:1.15rem}.cvd li{margin:.2rem 0;font:400 .98rem/1.4 var(--f-sub-body);color:#F2F2EF}
 .cw.cwu:not(:hover) .cap,.cw.cwu:not(:hover) .pl{opacity:0}
 .cwn>*{paint-order:stroke fill}
 .cwn h1.stk{-webkit-text-stroke:7px #000}.cwn .lede.stk,.cwn .cvb.stk{-webkit-text-stroke:5px #000}.cwn .cvh.stk{-webkit-text-stroke:4px #000}
-.wkw>.wke{grid-column:1/-1;margin:1rem 0;color:var(--mut);font:italic 1.05rem var(--f-sub)}
+.wkw>.wke{grid-column:1/-1;margin:1rem 0;color:var(--mut);font:italic 1.05rem var(--f-sub-body)}
 /* --- Album Art Aspect Ratio --- */
 .tile.sq{aspect-ratio:1/1}
 

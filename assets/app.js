@@ -42,7 +42,7 @@ const P = (n, l, x = {}) =>
 
 const CONTENT = {
   intro: 'Welcome to a glimpse of my work. I hope that you enjoy your journey and gain an understanding of what I can do, and why I do it.',
-  about: { photo: 'images/profile.jpg' },
+  about: { photo: 'images/profile.webp' },
   writing: {
     items: P(5, 'Piece title', { text: 'Paste the full piece here.\n\nA blank line starts a new paragraph.', pdf: '' })
   },
@@ -322,7 +322,7 @@ const B = {
   ${tg.length ? `<div class="wkt">${tg.map(t => `<span>${esc(t)}</span>`).join('')}</div>` : ''}
   ${o.desc ? `<p>${esc(o.desc)}</p>` : ''}
   <div class="wkb">
-    <button type="button" class="btn wkr${pu ? '' : ' off'}" data-wo>Read</button>
+    <button type="button" class="btn wkr${pu || o.text ? '' : ' off'}" data-wo>Read</button>
     ${o.watch ? `<button type="button" class="btn" data-watch="${esc(o.watch)}" data-wt="${esc(o.title)}">Watch</button>` : ''}
     ${pu ? `<a class="btn wkd" href="${pu}" download>Download</a>` : '<span class="btn wkd off" aria-disabled="true">Download</span>'}
   </div>
@@ -337,7 +337,7 @@ const B = {
     ];
   },
   photography: () => {
-    const als = getPhotoAlbums();
+    const als = getPhotoAlbums().filter(al => (al.items || []).some(x => norm(x, al).src));
     const all = [];
     ALB.length = 0;
 
@@ -345,6 +345,7 @@ const B = {
       const ids = [];
       (al.items || []).forEach(x => {
         const o = norm(x, al);
+        if (!o.src) return;
         const id = reg(o, {
           _v: 'photography',
           _al: al.title,
@@ -442,6 +443,11 @@ const B = {
     ];
   },
   video: () => {
+    const sr = CONTENT.video?.showreel;
+    const srObj = sr && typeof sr === 'object' && (sr.embed || sr.src) ? norm(sr) : null;
+    const srHtml = srObj
+      ? `<div class="vt"><h2>${esc(srObj.title || 'Showreel')}</h2>${srObj.desc ? `<p class="lede">${esc(srObj.desc)}</p>` : ''}<div class="vp">${srObj.embed ? `<iframe src="${esc(emb(srObj.embed))}" title="${esc(srObj.title || 'Showreel')}" allowfullscreen></iframe>` : `<video src="${esc(srObj.src)}" controls></video>`}</div></div>`
+      : '';
     const fs = CONTENT.video?.folders || [];
     const all = [];
 
@@ -472,7 +478,7 @@ const B = {
 
     return [
       [
-        PT('video', 'Video', 'A few immersive experiences') + chips + '<p class="bh">A new mix every visit. Press and hold a piece to move it. Tap or click one to watch it full screen.</p>',
+        PT('video', 'Video', 'A few immersive experiences') + srHtml + chips + '<p class="bh">A new mix every visit. Press and hold a piece to move it. Tap or click one to watch it full screen.</p>',
         `<div class="boardw"><div class="board" id="vboard" data-kind="video">${tiles || '<p>Videos will appear here once you add YouTube or Vimeo links.</p>'}</div></div>`
       ]
     ];
@@ -1468,11 +1474,13 @@ function nav() {
   // Mobile:
   // Forward: R lifts towards spiral (0deg -> 90deg), then L unfolds on other side (-90deg -> 0deg)
   // Backward: L lifts towards spiral (0deg -> -90deg), then R unfolds on other side (90deg -> 0deg)
-  const liftPage = fwd ? R : L;
-  const dropPage = fwd ? L : R;
+  const fromSolo = cur === 'cover' || cur === 'thanks';
+  const toSolo = v === 'cover' || v === 'thanks';
+  const liftPage = fromSolo ? R : (fwd ? R : L);
+  const dropPage = toSolo ? R : (fwd ? L : R);
 
-  const liftAng = (mob ? (fwd ? 90 : -90) : (fwd ? -90 : 90)) + 'deg';
-  const dropStartAng = (mob ? (fwd ? -90 : 90) : (fwd ? 90 : -90)) + 'deg';
+  const liftAng = (mob ? (liftPage === R ? 90 : -90) : (liftPage === R ? -90 : 90)) + 'deg';
+  const dropStartAng = (mob ? (dropPage === R ? 90 : -90) : (dropPage === R ? -90 : 90)) + 'deg';
 
   const toCover = v === 'cover';
   if (toCover) {
@@ -1670,12 +1678,6 @@ addEventListener('hashchange', () => {
 const open = () => lb && !lb.hidden;
 
 addEventListener('keydown', e => {
-  if (rd && !rd.hidden) {
-    if (e.key === 'Escape') rClose();
-    if (e.key === 'ArrowRight') rGo(1);
-    if (e.key === 'ArrowLeft') rGo(-1);
-    return;
-  }
   if ($('.wallw.fs')) {
     if (e.key === 'Escape') wallFs(false);
     return;
@@ -1835,7 +1837,7 @@ addEventListener('pointermove', e => {
     const isModal = open();
     const mob = isM();
 
-    if (!mob && !isModal && !busy && !dg && !dragAl && (edgePv || edgeNx)) {
+    if (!mob && !isModal && !busy && !dg && (edgePv || edgeNx)) {
       if (!pageRectCache) {
         pageRectCache = {
           l: L ? L.getBoundingClientRect() : null,
@@ -2015,7 +2017,7 @@ function aOpen(t) {
   const A = ALB[i];
   if (!A) return;
   const al = A.al;
-  const n = (al.items || []).length;
+  const n = A.ids.length;
   const tiles = A.ids.map((id, k) => {
     const o = REG[id];
     return `<button type="button" class="bt" data-r="${id}" aria-label="Open ${esc(o.title)}" style="--rt:${RT[k % 8]}deg">${o.src && !isDoc(o) && !isVid(o) ? `<img src="${esc(o.src)}" alt="${esc(o.title)}" loading="lazy" draggable="false">` : '<span class="nop"></span>'}<span class="cap"><b>${esc(o.title)}</b></span></button>`;
@@ -2266,11 +2268,7 @@ document.addEventListener('click', e => {
     return;
   }
   if (REG[+t.dataset.r]._v === 'writing') {
-    if (!e.isTrusted) {
-      t.classList.add('hl');
-      t.scrollIntoView({ block: 'center' });
-      setTimeout(() => t.classList.remove('hl'), 2400);
-    } else if (!e.target.closest('[download]')) {
+    if (!e.target.closest('[download],[data-watch]')) {
       openAt(t);
     }
     return;
@@ -3198,7 +3196,6 @@ function updateToTop() {
     };
     toTopBtn.addEventListener('pointerdown', e => {
       e.stopPropagation();
-      scrollToTop();
     });
     document.body.appendChild(toTopBtn);
   }
@@ -3566,47 +3563,7 @@ document.addEventListener('click', e => {
   }
 });
 
-let dragAl = null;
 let wallAlbum = null;
-
-document.addEventListener('dragstart', e => {
-  const a = e.target.closest && e.target.closest('.bt[data-ai]');
-  if (!a) return;
-  dragAl = +a.dataset.ai;
-  try {
-    e.dataTransfer.setData('text/plain', 'album');
-    e.dataTransfer.effectAllowed = 'copy';
-  } catch (_) {}
-});
-
-document.addEventListener('dragend', () => {
-  dragAl = null;
-  $$('.wallw.dro').forEach(w => w.classList.remove('dro'));
-});
-
-document.addEventListener('dragover', e => {
-  const w = dragAl !== null && e.target.closest && e.target.closest('.wallw');
-  if (w) {
-    e.preventDefault();
-    w.classList.add('dro');
-  }
-});
-
-document.addEventListener('dragleave', e => {
-  const w = e.target.closest && e.target.closest('.wallw');
-  if (w && !w.contains(e.relatedTarget)) {
-    w.classList.remove('dro');
-  }
-});
-
-document.addEventListener('drop', e => {
-  const w = dragAl !== null && e.target.closest && e.target.closest('.wallw');
-  if (!w) return;
-  e.preventDefault();
-  w.classList.remove('dro');
-  albumToWall(dragAl);
-  dragAl = null;
-});
 
 document.addEventListener('click', e => {
   const t = e.target.closest && e.target.closest('[data-towall]');
@@ -3658,7 +3615,6 @@ function filterWall(cat) {
 }
 
 let NF = false;
-let rd = null;
 
 const shuf = a => {
   for (let i = a.length - 1; i > 0; i--) {
@@ -3795,141 +3751,6 @@ addEventListener('click', e => {
     e.preventDefault();
   }
 }, true);
-
-function rOpen(t) {
-  const list = $$('.item[data-r]').map(x => +x.dataset.r);
-  if (!rd) {
-    rd = document.createElement('div');
-    rd.className = 'rd';
-    rd.setAttribute('role', 'dialog');
-    rd.setAttribute('aria-modal', 'true');
-    try {
-      const rPref = localStorage.getItem('iprd');
-      rd.classList.toggle('dk', rPref ? rPref === 'dark' : themeMode === 'dark');
-    } catch (_) {
-      rd.classList.toggle('dk', themeMode === 'dark');
-    }
-    rd.innerHTML = '<button class="rx" aria-label="Close reader">×</button><div class="rtools"><button type="button" class="rtb rth"></button><a class="rtb rdl" download></a></div><div class="rs"><div class="rv"><div class="rt"></div></div></div><div class="rb"><button class="rp" aria-label="Previous page">‹</button><span class="rn"></span><button class="rq" aria-label="Next page">›</button></div><div class="rl"><button class="rpp">‹ Previous piece</button><button class="rnp">Next piece ›</button></div>';
-    rd.onclick = e => {
-      if (e.target.closest('.rth')) {
-        const d = !rd.classList.contains('dk');
-        rd.classList.toggle('dk', d);
-        try {
-          localStorage.setItem('iprd', d ? 'dark' : 'light');
-        } catch (_) {}
-        rThL();
-      } else if (e.target.closest('.rx')) {
-        rClose();
-      } else if (e.target.closest('.rp')) {
-        rGo(-1);
-      } else if (e.target.closest('.rq')) {
-        rGo(1);
-      } else if (e.target.closest('.rpp')) {
-        rPiece(-1);
-      } else if (e.target.closest('.rnp')) {
-        rPiece(1);
-      }
-    };
-
-    let sx = 0;
-    rd.addEventListener('touchstart', e => {
-      sx = e.touches[0].clientX;
-    }, { passive: true });
-    rd.addEventListener('touchend', e => {
-      const d = e.changedTouches[0].clientX - sx;
-      if (Math.abs(d) > 50) rGo(d < 0 ? 1 : -1);
-    }, { passive: true });
-
-    addEventListener('resize', () => {
-      if (!rd.hidden) rLay(rd._i);
-    });
-    document.body.append(rd);
-    rThL();
-  }
-
-  rd._list = list;
-  rd._pi = Math.max(0, list.indexOf(+t.dataset.r));
-  rd.hidden = false;
-  document.body.classList.add('rdo');
-  rLoad();
-}
-
-function rLoad() {
-  const o = REG[rd._list[rd._pi]];
-  const tx = o.text
-    ? String(o.text).split(/\n\s*\n/).map(x => `<p>${esc(x)}</p>`).join('')
-    : '<p class="rdd">The full text of this piece goes here. Add it in Studio or in content.json.</p>';
-
-  $('.rt', rd).innerHTML = `<h1>${esc(o.title)}</h1>${o.desc ? `<p class="rdd">${esc(o.desc)}</p>` : ''}${tx}`;
-  const dl = $('.rdl', rd);
-  if (rd._u) {
-    URL.revokeObjectURL(rd._u);
-    rd._u = '';
-  }
-  if (o.pdf) {
-    dl.href = o.pdf;
-    dl.setAttribute('download', '');
-    dl.textContent = 'Download PDF';
-  } else {
-    rd._u = URL.createObjectURL(new Blob([o.title + '\n\n' + (o.desc ? o.desc + '\n\n' : '') + (o.text || '')], { type: 'text/plain' }));
-    dl.href = rd._u;
-    dl.setAttribute('download', slug(o.title) + '.txt');
-    dl.textContent = 'Download text';
-  }
-  $('.rpp', rd).disabled = rd._pi <= 0;
-  $('.rnp', rd).disabled = rd._pi >= rd._list.length - 1;
-  rd._i = 0;
-  requestAnimationFrame(() => rLay(0));
-}
-
-function rThL() {
-  const b = $('.rth', rd);
-  b.textContent = rd.classList.contains('dk') ? 'Light mode' : 'Dark mode';
-}
-
-function rLay(i) {
-  const v = $('.rv', rd);
-  const t = $('.rt', rd);
-  const W = v.clientWidth;
-  const H = v.clientHeight;
-  const c = innerWidth >= 900 ? 2 : 1;
-  const G = c > 1 ? 64 : 0;
-  const cw = (W - (c - 1) * G) / c;
-
-  t.style.cssText = `height:${H}px;width:${W}px;column-width:${cw}px;column-gap:${G}px;column-fill:auto`;
-  rd._W = W + G;
-  rd._n = Math.max(1, Math.ceil((t.scrollWidth + G) / (W + G) - 0.01));
-  rd._i = Math.max(0, Math.min(i, rd._n - 1));
-  rShow();
-}
-
-function rShow() {
-  const t = $('.rt', rd);
-  t.style.transform = `translateX(${-rd._i * rd._W}px)`;
-  $('.rn', rd).textContent = `${rd._i + 1} / ${rd._n}`;
-  $('.rp', rd).disabled = rd._i <= 0;
-  $('.rq', rd).disabled = rd._i >= rd._n - 1;
-}
-
-function rGo(d) {
-  if (!rd || rd.hidden) return;
-  const i = rd._i + d;
-  if (i < 0 || i >= rd._n) return;
-  rd._i = i;
-  rShow();
-}
-
-function rPiece(d) {
-  const n = rd._pi + d;
-  if (n < 0 || n >= rd._list.length) return;
-  rd._pi = n;
-  rLoad();
-}
-
-function rClose() {
-  rd.hidden = true;
-  document.body.classList.remove('rdo');
-}
 
 /* ---- writing: show the first page of each PDF as its cover (pdf.js) ---- */
 const PDFJS = window.PDFJS_BASE || 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';

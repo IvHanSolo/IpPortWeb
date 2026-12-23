@@ -651,7 +651,7 @@
     root.innerHTML = `
       <div class="v2-hero">
         <h1>Special Thanks</h1>
-        <p>Family, friends, collaborators, teachers, and creators credited along the way.</p>
+        <p>Family, friends, teachers, collaborators, and creators credited along the way.</p>
       </div>
       ${groups.map(grp => `
         <section class="v2-cv-section">

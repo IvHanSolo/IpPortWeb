@@ -29,11 +29,11 @@
     </div>
 
     <div class="desk-canvas">
-      <!-- TOP-LEFT QUADRANT (3 items) -->
+      <!-- TOP-LEFT QUADRANT (3 items, inside visible screen) -->
 
       <!-- 1. Film Reel -> Videos -->
       <button type="button" class="desk-item" data-key="reel" aria-label="Videos (Film Reel)"
-        style="left:-4%; top:-11%; width:max(84px,15vw); height:max(84px,25dvh); transform:rotate(-8deg); --hx:6px; --hy:8px; --hr:-2deg;">
+        style="left:2.5%; top:4%; width:clamp(68px,12.5vw,165px); height:clamp(60px,17dvh,140px); transform:rotate(-7deg); --hx:5px; --hy:6px; --hr:-2deg; --fx:2px; --fy:-6px; --f0:-1deg; --f1:1.5deg; --fdur:5.4s; --fdel:-0.6s;">
         <svg viewBox="0 0 185 150" fill="none">
           <g class="reel-strip">
             <path d="M90 74 C122 76, 146 95, 166 130 L140 140 C124 112, 108 98, 82 95 Z" class="obj-ink-fill" stroke-width="2"/>
@@ -54,7 +54,7 @@
 
       <!-- 2. Flipped Clapboard -> Films -->
       <button type="button" class="desk-item" data-key="clapboard" aria-label="Films (Clapboard)"
-        style="left:18%; top:-12%; width:max(88px,16vw); height:max(88px,26dvh); transform:rotate(7deg); --hx:0px; --hy:10px; --hr:2deg;">
+        style="left:19%; top:3.5%; width:clamp(70px,13vw,170px); height:clamp(62px,17.5dvh,145px); transform:rotate(6deg); --hx:0px; --hy:7px; --hr:2deg; --fx:-2px; --fy:-5px; --f0:1deg; --f1:-1.5deg; --fdur:6.1s; --fdel:-2.1s;">
         <svg viewBox="0 0 160 140" fill="none">
           <rect x="20" y="10" width="120" height="86" rx="5" class="obj-fill obj-ink" stroke-width="2.8"/>
           <line x1="34" y1="42" x2="92" y2="42" class="obj-ink" stroke-width="2" stroke-linecap="round"/>
@@ -70,7 +70,7 @@
 
       <!-- 3. Sticky Note Stack -> Notes -->
       <button type="button" class="desk-item" data-key="notes" aria-label="Notes (Sticky note)"
-        style="left:-4%; top:23%; width:max(72px,12vw); height:max(72px,21dvh); transform:rotate(-7deg); --hx:10px; --hy:0px; --hr:-2deg;">
+        style="left:3%; top:26%; width:clamp(64px,11vw,145px); height:clamp(64px,16dvh,140px); transform:rotate(-6deg); --hx:7px; --hy:0px; --hr:-2deg; --fx:3px; --fy:-5px; --f0:-1.2deg; --f1:1deg; --fdur:5.8s; --fdel:-3.4s;">
         <svg viewBox="0 0 135 135" fill="none">
           <path d="M16 18 L122 18 L122 100 L98 122 L16 122 Z" class="obj-fill-alt obj-ink" stroke-width="2.4" stroke-linejoin="round"/>
           <rect x="16" y="18" width="106" height="16" class="obj-fill obj-ink" stroke-width="1.8"/>
@@ -87,11 +87,11 @@
         </svg>
       </button>
 
-      <!-- TOP-RIGHT QUADRANT (3 items) -->
+      <!-- TOP-RIGHT QUADRANT (3 items, right-anchored inside visible screen) -->
 
       <!-- 4. Flipped Photo Album -> Album -->
       <button type="button" class="desk-item" data-key="photo" aria-label="Album (Photo Album)"
-        style="left:56%; top:-12%; width:max(90px,16.5vw); height:max(90px,26dvh); transform:rotate(-6deg); --hx:-4px; --hy:10px; --hr:-2deg;">
+        style="right:20%; top:3.5%; width:clamp(72px,13.5vw,175px); height:clamp(64px,17.5dvh,145px); transform:rotate(-5deg); --hx:-4px; --hy:7px; --hr:-1deg; --fx:-2px; --fy:-6px; --f0:0.8deg; --f1:-1.4deg; --fdur:6.4s; --fdel:-1.3s;">
         <svg viewBox="0 0 180 145" fill="none">
           <g class="album-card-1">
             <rect x="24" y="24" width="88" height="94" rx="4" transform="rotate(8 68 71)" class="obj-fill obj-ink" stroke-width="2.2"/>
@@ -114,7 +114,7 @@
 
       <!-- 5. Flipped ID Card ("ID", idle "Ivan P" -> hover "McLovin") -> About Me -->
       <button type="button" class="desk-item" data-key="idcard" aria-label="About Me (ID Card)"
-        style="left:78%; top:-10%; width:max(88px,16vw); height:max(88px,25dvh); transform:rotate(8deg); --hx:-6px; --hy:10px; --hr:2deg;">
+        style="right:2.5%; top:4%; width:clamp(72px,13vw,170px); height:clamp(60px,16.5dvh,135px); transform:rotate(6deg); --hx:-5px; --hy:7px; --hr:2deg; --fx:2px; --fy:-5px; --f0:-1deg; --f1:1.2deg; --fdur:5.2s; --fdel:-2.8s;">
         <svg viewBox="0 0 180 130" fill="none">
           <rect x="8" y="6" width="164" height="114" rx="8" class="obj-fill obj-ink" stroke-width="2.8"/>
           <rect x="8" y="38" width="164" height="20" class="obj-fill-alt obj-ink" stroke-width="2"/>
@@ -131,7 +131,7 @@
 
       <!-- 6. Diary -> Substack -->
       <button type="button" class="desk-item" data-key="diary" aria-label="Substack (Diary)"
-        style="left:88%; top:24%; width:max(88px,16vw); height:max(88px,25dvh); transform:rotate(-4deg); --hx:-16px; --hy:0px; --hr:-1deg;">
+        style="right:3%; top:26%; width:clamp(70px,13vw,170px); height:clamp(60px,16.5dvh,140px); transform:rotate(-4deg); --hx:-8px; --hy:0px; --hr:-1deg; --fx:-3px; --fy:-6px; --f0:1.2deg; --f1:-1deg; --fdur:5.9s; --fdel:-4.1s;">
         <svg viewBox="0 0 160 130" fill="none">
           <g class="diary-open-spread">
             <rect x="6" y="14" width="148" height="102" rx="6" class="obj-fill obj-ink" stroke-width="2.8"/>
@@ -160,11 +160,11 @@
         </svg>
       </button>
 
-      <!-- BOTTOM-RIGHT QUADRANT (2 items: Folder + Safe, space left for 3rd) -->
+      <!-- BOTTOM-RIGHT QUADRANT (2 items: Folder + Safe, anchored inside bottom-right) -->
 
       <!-- 7. Folder -> Assignments -->
       <button type="button" class="desk-item" data-key="folder" aria-label="Assignments (Folder)"
-        style="left:59%; top:79%; width:max(90px,16.5vw); height:max(88px,25dvh); transform:rotate(-2deg); --hx:0px; --hy:-10px; --hr:0deg;">
+        style="right:20%; bottom:3.5%; width:clamp(72px,13vw,170px); height:clamp(60px,16.5dvh,135px); transform:rotate(-3deg); --hx:0px; --hy:-7px; --hr:0deg; --fx:2px; --fy:-5px; --f0:-0.8deg; --f1:1.4deg; --fdur:5.6s; --fdel:-1.9s;">
         <svg viewBox="0 0 160 120" fill="none">
           <path d="M16 32 C16 25 21 20 28 20 L62 20 L74 34 L136 34 C142 34 146 38 146 44 L146 106 L16 106 Z" class="obj-fill-alt obj-ink" stroke-width="2.6" stroke-linejoin="round"/>
           <g class="folder-sheet">
@@ -176,9 +176,9 @@
         </svg>
       </button>
 
-      <!-- 8. Safe / Vault -> Archive (Website V1) -->
+      <!-- 8. Safe / Vault -> Archive -->
       <button type="button" class="desk-item" data-key="safe" aria-label="Archive (Safe)"
-        style="left:82%; top:71%; width:max(90px,16.5vw); height:max(94px,27dvh); transform:rotate(-5deg); --hx:-10px; --hy:-10px; --hr:-1deg;">
+        style="right:3%; bottom:4.5%; width:clamp(70px,13vw,165px); height:clamp(64px,18dvh,150px); transform:rotate(-5deg); --hx:-6px; --hy:-6px; --hr:-1deg; --fx:-2px; --fy:-6px; --f0:1deg; --f1:-1.2deg; --fdur:6.3s; --fdel:-3.1s;">
         <svg viewBox="0 0 150 130" fill="none">
           <rect x="14" y="10" width="122" height="108" rx="8" class="obj-fill obj-ink" stroke-width="3"/>
           <rect x="24" y="20" width="102" height="88" rx="4" class="obj-fill-alt obj-ink" stroke-width="2"/>
@@ -197,11 +197,11 @@
         </svg>
       </button>
 
-      <!-- BOTTOM-LEFT QUADRANT (3 items) -->
+      <!-- BOTTOM-LEFT QUADRANT (3 items, inside visible screen) -->
 
       <!-- 9. Pencil -> WIP -->
       <button type="button" class="desk-item" data-key="pencil" aria-label="WIP (Pencil with scribble)"
-        style="left:-1%; top:52%; width:max(48px,6.5vw); height:max(115px,30dvh); transform:rotate(56deg); --hx:6px; --hy:-6px; --hr:52deg;">
+        style="left:7%; bottom:25%; width:clamp(38px,5.2vw,68px); height:clamp(84px,20dvh,160px); transform:rotate(46deg); --hx:5px; --hy:-5px; --hr:42deg; --fx:2px; --fy:-5px; --f0:-1deg; --f1:1.5deg; --fdur:5.1s; --fdel:-1.5s;">
         <svg viewBox="0 0 80 185" fill="none">
           <path class="scribble-line obj-ink" d="M39 18 C20 10, 8 24, 23 30 C36 35, 11 43, 17 55 C23 64, 7 69, 14 78" stroke-width="2.1" stroke-linecap="round" fill="none"/>
           <path d="M40 18 L51 44 L51 168 C51 174 46 178 40 178 C34 178 29 174 29 168 L29 44 Z" class="obj-fill obj-ink" stroke-width="2.6" stroke-linejoin="round"/>
@@ -214,7 +214,7 @@
 
       <!-- 10. Paint brush -> Artbook (1s paint flow) -->
       <button type="button" class="desk-item" id="paintBtn" data-key="paint" aria-label="Artbook (Paintbrush with flowing paint)"
-        style="left:7%; top:66%; width:max(54px,7.5vw); height:max(125px,33dvh); transform:rotate(42deg); --hx:8px; --hy:-8px; --hr:38deg;">
+        style="left:15%; bottom:11%; width:clamp(44px,5.8vw,74px); height:clamp(92px,22dvh,175px); transform:rotate(34deg); --hx:6px; --hy:-6px; --hr:30deg; --fx:-2px; --fy:-6px; --f0:1.2deg; --f1:-1.2deg; --fdur:6.0s; --fdel:-3.6s;">
         <svg viewBox="0 0 95 220" fill="none">
           <path class="paint-flow obj-ink" d="M42 46 C24 34, 18 16, 38 10 C58 4, 74 18, 60 30 C48 40, 68 48, 78 36" stroke-width="6.2" stroke-linecap="round" fill="none"/>
           <circle class="paint-splat obj-ink-fill" cx="27" cy="24" r="3.4"/>
@@ -230,7 +230,7 @@
 
       <!-- 11. Pen -> Written Works (NO ink drop, emerging words) -->
       <button type="button" class="desk-item" data-key="pen" aria-label="Written Works (Fountain pen with words)"
-        style="left:19%; top:75%; width:max(58px,8vw); height:max(122px,32dvh); transform:rotate(26deg); --hx:6px; --hy:-10px; --hr:22deg;">
+        style="left:26%; bottom:4.5%; width:clamp(46px,6.2vw,80px); height:clamp(90px,21dvh,168px); transform:rotate(20deg); --hx:5px; --hy:-6px; --hr:16deg; --fx:2px; --fy:-5px; --f0:-1.2deg; --f1:1deg; --fdur:5.5s; --fdel:-2.4s;">
         <svg viewBox="0 0 115 215" fill="none">
           <path class="pen-trail obj-ink" d="M38 42 C50 34, 66 28, 92 22" stroke-width="1.7" stroke-linecap="round" fill="none"/>
           <text x="48" y="28" class="pen-word pen-word-1 obj-ink-fill">stories</text>

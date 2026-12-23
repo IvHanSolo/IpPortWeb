@@ -399,11 +399,47 @@
   let drawSize = 4;
   let drawOpacity = 1;
   let drawColor = '#111111';
+  let drawHue = 0;
+  let drawSat = 0;
+  let drawLight = 7;
   let userPickedColor = false;
+
+  const rgbToHsl = hex => {
+    const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex || '');
+    if (!m) return { h: 0, s: 0, l: 50 };
+    const r = parseInt(m[1], 16) / 255, g = parseInt(m[2], 16) / 255, b = parseInt(m[3], 16) / 255;
+    const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+    let h = 0, s = 0;
+    const l = (max + min) / 2;
+    if (d) {
+      s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+      h = max === r ? ((g - b) / d + (g < b ? 6 : 0)) : max === g ? ((b - r) / d + 2) : ((r - g) / d + 4);
+      h *= 60;
+    }
+    return { h: Math.round(h), s: Math.round(s * 100), l: Math.round(l * 100) };
+  };
+
+  const hslToHex = (h, s, l) => {
+    const s1 = s / 100, l1 = l / 100;
+    const k = n => (n + h / 30) % 12;
+    const a = s1 * Math.min(l1, 1 - l1);
+    const f = n => Math.round(255 * (l1 - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1))))).toString(16).padStart(2, '0');
+    return `#${f(0)}${f(8)}${f(4)}`;
+  };
+
+  const setDrawColor = (hex, syncFromHex = true) => {
+    drawColor = hex;
+    if (syncFromHex) {
+      const hsl = rgbToHsl(hex);
+      if (hsl.s > 0) drawHue = hsl.h;
+      drawSat = hsl.s;
+      drawLight = hsl.l;
+    }
+  };
 
   function openNotesModal() {
     if (!userPickedColor) {
-      drawColor = document.documentElement.dataset.themeMode === 'dark' ? '#f4f4f0' : '#111111';
+      setDrawColor(document.documentElement.dataset.themeMode === 'dark' ? '#f4f4f0' : '#111111', true);
     }
     const rows = notesList.length
       ? notesList.map(n => {
@@ -456,6 +492,10 @@
           <div class="draw-sliders">
             <label><span>Thickness: <b id="sizeVal">${drawSize}px</b></span><input id="drawSize" type="range" min="1" max="28" value="${drawSize}"></label>
             <label><span>Opacity: <b id="opVal">${Math.round(drawOpacity * 100)}%</b></span><input id="drawOpacity" type="range" min="10" max="100" value="${Math.round(drawOpacity * 100)}"></label>
+          </div>
+          <div class="draw-hsl">
+            <label><span>Hue: <b id="hueVal">${drawHue}°</b></span><input id="drawHue" class="draw-hue" type="range" min="0" max="360" value="${drawHue}"></label>
+            <label><span>Saturation: <b id="satVal">${drawSat}%</b></span><input id="drawSat" type="range" min="0" max="100" value="${drawSat}" style="background:linear-gradient(90deg,hsl(${drawHue},0%,50%),hsl(${drawHue},100%,50%))"></label>
           </div>
           <div class="draw-colors">
             ${palette.map(c => `<button type="button" class="draw-swatch${drawColor.toLowerCase() === c ? ' on' : ''}" data-col="${c}" style="background:${c}" aria-label="Color ${c}"></button>`).join('')}
@@ -543,6 +583,17 @@
       modalBody.querySelectorAll('[data-brush]').forEach(b => b.classList.toggle('on', b.dataset.brush === drawBrush));
       modalBody.querySelectorAll('[data-col]').forEach(b => b.classList.toggle('on', b.dataset.col.toLowerCase() === drawColor.toLowerCase()));
       document.getElementById('drawColorPicker').value = drawColor;
+      const hueIn = document.getElementById('drawHue');
+      const satIn = document.getElementById('drawSat');
+      if (hueIn) hueIn.value = drawHue;
+      if (satIn) {
+        satIn.value = drawSat;
+        satIn.style.background = `linear-gradient(90deg,hsl(${drawHue},0%,50%),hsl(${drawHue},100%,50%))`;
+      }
+      const hv = document.getElementById('hueVal');
+      const sv = document.getElementById('satVal');
+      if (hv) hv.textContent = drawHue + '°';
+      if (sv) sv.textContent = drawSat + '%';
       liveC.style.opacity = String(drawOpacity);
     };
 
@@ -560,11 +611,28 @@
       document.getElementById('opVal').textContent = Math.round(drawOpacity * 100) + '%';
       liveC.style.opacity = String(drawOpacity);
     };
+    document.getElementById('drawHue').oninput = e => {
+      drawHue = Number(e.target.value);
+      if (drawSat === 0) drawSat = 85;
+      if (drawLight < 15 || drawLight > 85) drawLight = 50;
+      setDrawColor(hslToHex(drawHue, drawSat, drawLight), false);
+      userPickedColor = true;
+      drawTool = 'pen';
+      syncToolsUI();
+    };
+    document.getElementById('drawSat').oninput = e => {
+      drawSat = Number(e.target.value);
+      if (drawLight < 12 || drawLight > 88) drawLight = 50;
+      setDrawColor(hslToHex(drawHue, drawSat, drawLight), false);
+      userPickedColor = true;
+      drawTool = 'pen';
+      syncToolsUI();
+    };
     modalBody.querySelectorAll('[data-col]').forEach(s => {
-      s.onclick = () => { drawColor = s.dataset.col; userPickedColor = true; drawTool = 'pen'; syncToolsUI(); };
+      s.onclick = () => { setDrawColor(s.dataset.col, true); userPickedColor = true; drawTool = 'pen'; syncToolsUI(); };
     });
     document.getElementById('drawColorPicker').oninput = e => {
-      drawColor = e.target.value;
+      setDrawColor(e.target.value, true);
       userPickedColor = true;
       drawTool = 'pen';
       syncToolsUI();

@@ -208,6 +208,12 @@ html[data-theme-mode="dark"] .desk-item:focus-visible{
 .vinyl-disc{transform:translateX(-18px) rotate(0deg);transform-origin:96px 65px;transition:transform .48s cubic-bezier(.22,1,.36,1)}
 .desk-item:hover .vinyl-disc,.desk-item:focus-visible .vinyl-disc{transform:translateX(36px) rotate(48deg)}
 
+/* Thank You box hover lift & sparkle */
+.thanks-inner{transition:transform .36s cubic-bezier(.22,1,.36,1)}
+.thanks-spark{opacity:0;transform:scale(.4);transform-origin:center;transition:opacity .32s ease,transform .42s cubic-bezier(.22,1,.36,1)}
+.desk-item:hover .thanks-inner,.desk-item:focus-visible .thanks-inner{transform:translateY(-6px)}
+.desk-item:hover .thanks-spark,.desk-item:focus-visible .thanks-spark{opacity:1;transform:scale(1)}
+
 /* Center Welcome */
 .welcome-hub{
   position:absolute;left:50%;top:49%;transform:translate(-50%,-50%);
@@ -286,9 +292,10 @@ html[data-theme-mode="dark"] .desk-item:focus-visible{
   .desk-item[data-key="pencil"]{left:9%!important;bottom:25%!important;width:32px!important;height:84px!important}
   .desk-item[data-key="paint"]{left:19%!important;bottom:11%!important;width:36px!important;height:90px!important}
   .desk-item[data-key="pen"]{left:31%!important;bottom:3%!important;width:38px!important;height:88px!important}
-  .desk-item[data-key="vinyl"]{left:45%!important;bottom:14.5%!important;width:62px!important;height:54px!important}
+  .desk-item[data-key="vinyl"]{left:41%!important;bottom:14.5%!important;width:62px!important;height:54px!important}
   .desk-item[data-key="folder"]{right:23%!important;bottom:3%!important;width:62px!important;height:52px!important}
   .desk-item[data-key="safe"]{right:3%!important;bottom:3.5%!important;width:60px!important;height:56px!important}
+  .desk-item[data-key="thanks"]{right:22%!important;bottom:16%!important;width:62px!important;height:50px!important}
 }
 
 /* ============ Minimalist Inner V2 Pages ============ */

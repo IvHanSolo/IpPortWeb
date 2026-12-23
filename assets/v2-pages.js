@@ -527,6 +527,21 @@
     draw();
   }
 
+  const TYPEFACE_ARCHIVE = [
+    {
+      name: 'Korosu',
+      creator: 'Febrie Setiawan — Marvadesign (Marvatype)',
+      style: 'Japanese-style display sans',
+      src: 'assets/archive/typefaces/korosu-marvadesign.jpg'
+    },
+    {
+      name: 'Kenjiro',
+      creator: 'Indotype (Creatifont Studios)',
+      style: 'Decorative Japanese sans',
+      src: 'assets/archive/typefaces/kenjiro-indotype.jpg'
+    }
+  ];
+
   function renderThanks(data) {
     const items = data.thanks || [];
     const groups = [];
@@ -545,7 +560,7 @@
     root.innerHTML = `
       <div class="v2-hero">
         <h1>Special Thanks</h1>
-        <p>Family, friends, collaborators, and teachers who made every step possible.</p>
+        <p>Family, friends, collaborators, teachers, and creators credited along the way.</p>
       </div>
       ${groups.map(grp => `
         <section class="v2-cv-section">
@@ -556,7 +571,28 @@
               ${r.r ? `<p>${esc(r.r)}</p>` : ''}
             </article>`).join('')}
           </div>
-        </section>`).join('')}`;
+        </section>`).join('')}
+      <section class="v2-cv-section">
+        <h2>Typeface &amp; Visual Credits</h2>
+        <div class="v2-grid" style="align-items:start">
+          ${TYPEFACE_ARCHIVE.map((t, idx) => `<article class="v2-card">
+            <button type="button" class="v2-thumb" data-tpref="${idx}" style="width:100%;padding:0;cursor:zoom-in">
+              <img src="${esc(t.src)}" alt="${esc(t.name)} typeface specimen" loading="lazy" style="object-position:center top">
+            </button>
+            <div class="v2-tags"><span>Typeface</span><span>${esc(t.style)}</span></div>
+            <h3>${esc(t.name)}</h3>
+            <p>${esc(t.creator)}</p>
+          </article>`).join('')}
+        </div>
+      </section>`;
+
+    root.querySelectorAll('[data-tpref]').forEach(btn => {
+      btn.onclick = () => {
+        const t = TYPEFACE_ARCHIVE[+btn.dataset.tpref];
+        if (!t) return;
+        openModal('Typeface Specimen', `${t.name} — ${t.creator}`, `<img src="${esc(t.src)}" alt="${esc(t.name)}" style="width:100%;max-height:74dvh;object-fit:contain;border-radius:6px;margin:.5rem 0"><p style="margin:0;color:var(--mut);font-size:.9rem">${esc(t.style)}</p>`);
+      };
+    });
   }
 
   function renderArchive() {
@@ -583,7 +619,7 @@
       root.innerHTML = `
         <div class="v2-hero">
           <h1>Archive Vault</h1>
-          <p>Choose which version of the portfolio to open, then redirect directly to it.</p>
+          <p>Choose which version of the portfolio to open, or inspect archived typeface specimens below.</p>
         </div>
         <div class="v2-chips" role="radiogroup" aria-label="Portfolio version">
           ${versions.map(v => `<button type="button" class="v2-chip${v.id === selected.id ? ' on' : ''}" data-ver="${v.id}" aria-pressed="${v.id === selected.id}">${esc(v.label)}</button>`).join('')}
@@ -596,7 +632,20 @@
             <button type="button" id="archBack" class="v2-btn">← Back</button>
             <button type="button" id="archGo" class="v2-btn primary">Go to ${esc(selected.label)} →</button>
           </div>
-        </article>`;
+        </article>
+        <section class="v2-cv-section">
+          <h2>Archived Typeface Specimens</h2>
+          <div class="v2-grid" style="align-items:start">
+            ${TYPEFACE_ARCHIVE.map((t, idx) => `<article class="v2-card">
+              <button type="button" class="v2-thumb" data-tpref="${idx}" style="width:100%;padding:0;cursor:zoom-in">
+                <img src="${esc(t.src)}" alt="${esc(t.name)} typeface specimen" loading="lazy" style="object-position:center top">
+              </button>
+              <div class="v2-tags"><span>Typeface Reference</span><span>${esc(t.style)}</span></div>
+              <h3>${esc(t.name)}</h3>
+              <p>${esc(t.creator)}</p>
+            </article>`).join('')}
+          </div>
+        </section>`;
 
       document.getElementById('archBack').onclick = () => {
         try {
@@ -617,6 +666,13 @@
         btn.onclick = () => {
           selected = versions.find(v => v.id === btn.dataset.ver) || versions[0];
           draw();
+        };
+      });
+      root.querySelectorAll('[data-tpref]').forEach(btn => {
+        btn.onclick = () => {
+          const t = TYPEFACE_ARCHIVE[+btn.dataset.tpref];
+          if (!t) return;
+          openModal('Typeface Reference', `${t.name} — ${t.creator}`, `<img src="${esc(t.src)}" alt="${esc(t.name)}" style="width:100%;max-height:74dvh;object-fit:contain;border-radius:6px;margin:.5rem 0"><p style="margin:0;color:var(--mut);font-size:.9rem">${esc(t.style)}</p>`);
         };
       });
     };

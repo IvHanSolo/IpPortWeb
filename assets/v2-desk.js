@@ -17,7 +17,8 @@
     pen:        { label: 'Written Works', hint: 'click to open',      href: 'writing.html' },
     headphones: { label: 'Music',         hint: 'coming soon',        status: 'soon', desc: 'Playlists, scores, and sound experiments are coming soon.' },
     comic:      { label: 'CSM',           hint: 'graphic novel',      href: 'other-works.html?folder=CSM' },
-    vinyl:      { label: 'Album Art',     hint: 'sleeves & posters',  href: 'other-works.html?folder=Album%20Art' }
+    vinyl:      { label: 'Album Art',     hint: 'sleeves & posters',  href: 'other-works.html?folder=Album%20Art' },
+    thanks:     { label: 'Thank You',     hint: 'credits & notes',    href: 'special-thanks.html' }
   };
 
   const DEFAULT_NOTES = [
@@ -992,6 +993,15 @@
         : '';
       desc = albGrp?.desc || 'Concept album sleeves, typography pairings, and 2:3 music posters.';
       ctaLabel = 'Open Album Art →';
+    } else if (key === 'thanks') {
+      kicker = 'Gratitude & Credits';
+      bodyHtml = trioHtml([
+        { badge: 'Family & Friends', tag: 'Credits', title: 'People', sub: 'Personal Notes' },
+        { badge: 'Korosu', tag: 'Typeface', title: 'Marvadesign', sub: 'Febrie Setiawan' },
+        { badge: 'Kenjiro', tag: 'Typeface', title: 'Indotype', sub: 'Creatifont Studios' }
+      ]);
+      desc = 'Family, friends, teachers, mentors, and typeface creators credited across this portfolio.';
+      ctaLabel = 'Open Thank You →';
     }
 
     openModal(

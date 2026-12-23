@@ -389,16 +389,24 @@
       ${(e.points || []).length ? `<ul>${e.points.map(p => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}
     </div>`;
 
+    const renderGroup = grp => `<div class="v2-cv-section">
+      <h2>${esc(grp.title)}</h2>
+      ${(grp.items || []).map(renderEntry).join('')}
+      ${(grp.points || []).length ? `<ul style="margin:0;padding-left:1.15rem;color:var(--mut)">${grp.points.map(p => `<li style="margin-bottom:.35rem">${esc(p)}</li>`).join('')}</ul>` : ''}
+      ${(grp.tags || []).length ? `<div class="v2-skill-tags">${grp.tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>` : ''}
+    </div>`;
+
     root.innerHTML = `
       <div class="v2-hero">
         <h1>Ivan Philips</h1>
-        <p>Creative and production-focused communications professional, bridging creative vision with execution.</p>
+        <p>${esc(a.headline || 'Creative & Communications Professional')}${a.location ? ` · ${esc(a.location)}` : ''}</p>
       </div>
       <div class="v2-about-grid">
         <div>
           <img class="v2-portrait" src="${esc(a.photo || 'images/profile.webp')}" alt="Ivan Philips">
           <div class="v2-kv">
-            <a href="mailto:${esc(a.email || 'Ivan913.ip@gmail.com')}"><b>Email</b><span>${esc(a.email || 'Ivan913.ip@gmail.com')}</span></a>
+            ${a.location ? `<a href="about.html"><b>Location</b><span>${esc(a.location)}</span></a>` : ''}
+            <a href="mailto:${esc(a.email || 'ivan913.ip@gmail.com')}"><b>Email</b><span>${esc(a.email || 'ivan913.ip@gmail.com')}</span></a>
             <a href="tel:${esc(String(a.phone || '+91 93172 91752').replace(/[^+\d]/g, ''))}"><b>Phone</b><span>${esc(a.phone || '+91 93172 91752')}</span></a>
             <a href="https://instagram.com/${esc(String(a.instagram || 'pp_fr_2').replace('@', ''))}" target="_blank" rel="noopener"><b>Instagram</b><span>@${esc(String(a.instagram || 'pp_fr_2').replace('@', ''))}</span></a>
             <a href="https://substack.com/@ivanphilips" target="_blank" rel="noopener"><b>Substack</b><span>@ivanphilips ↗</span></a>
@@ -406,21 +414,18 @@
           </div>
         </div>
         <div>
-          <h2 style="margin:0 0 .6rem;font:italic 400 1.7rem/1.15 var(--f-serif)">Profile</h2>
+          <h2 style="margin:0 0 .6rem;font:400 1.65rem/1.15 var(--f-display);letter-spacing:-.025em">Professional Summary</h2>
           <p style="margin:0 0 1rem;font-size:1.02rem;line-height:1.65">${esc(body)}</p>
-          <div class="v2-cv-section">
-            <h2>Work Experience</h2>
-            ${(a.work || []).map(grp => `<p class="v2-kicker" style="margin:.9rem 0 .4rem">${esc(grp.title)}</p>${(grp.items || []).map(renderEntry).join('')}`).join('')}
-          </div>
           <div class="v2-cv-section">
             <h2>Education</h2>
             ${(a.education || []).map(renderEntry).join('')}
           </div>
+          ${(a.work || []).map(renderGroup).join('')}
         </div>
       </div>`;
   }
 
-  /* ---- Dedicated V2 Two-Page Photobook (Both L and R pages hold photos) ---- */
+  /* ---- Minimalist Glass UI Image Portfolio ---- */
   function renderPhotobook(data) {
     const albums = (data.photography?.leisure || [])
       .map(al => {
@@ -430,6 +435,7 @@
           .filter(it => it.src)
           .map(it => ({
             ...it,
+            album: al.title,
             src: /^(https?:|\/)/.test(it.src) ? it.src : folder + it.src,
             title: it.title || it.src.split('/').pop().replace(/\.\w+$/, '').replace(/[-_]+/g, ' ')
           }));
@@ -437,91 +443,82 @@
       })
       .filter(al => al.photos.length > 0);
 
-    let alIdx = 0;
-    let spreadIdx = 0;
+    const allPhotos = albums.flatMap(a => a.photos);
+    let activeAlbum = 'All';
     const root = document.getElementById('v2Main');
 
-    const getSpreads = al => {
-      const out = [];
-      for (let i = 0; i < al.photos.length; i += 3) {
-        out.push({ lead: al.photos[i], right: al.photos.slice(i + 1, i + 3) });
-      }
-      return out;
+    const openLightbox = (list, startIdx) => {
+      let idx = startIdx;
+      const show = () => {
+        const p = list[idx];
+        if (!p) return;
+        const ex = Object.assign({ location: p.location }, p.exif || {});
+        const exifStr = ['camera', 'lens', 'aperture', 'shutter', 'iso', 'focal', 'date', 'location']
+          .filter(k => ex[k])
+          .map(k => `<span>${esc(ex[k])}</span>`)
+          .join('');
+        openModal(
+          `${p.album} · ${idx + 1} / ${list.length}`,
+          p.title,
+          `<img src="${esc(p.src)}" alt="${esc(p.title)}" style="width:100%;max-height:70dvh;object-fit:contain;border-radius:10px;margin:.5rem 0">
+          ${p.desc ? `<p style="margin:0 0 .4rem;color:var(--mut);font:400 .95rem/1.4 var(--f-sub)">${esc(p.desc)}</p>` : ''}
+          ${exifStr ? `<div class="pb-exif">${exifStr}</div>` : ''}
+          <div class="glass-lb-nav">
+            <button type="button" class="v2-btn" id="lbPrev">← Previous</button>
+            <button type="button" class="v2-btn" id="lbNext">Next →</button>
+          </div>`
+        );
+        document.getElementById('lbPrev').onclick = () => { idx = (idx - 1 + list.length) % list.length; show(); };
+        document.getElementById('lbNext').onclick = () => { idx = (idx + 1) % list.length; show(); };
+      };
+      const onKey = e => {
+        if (!backdrop.classList.contains('open')) {
+          document.removeEventListener('keydown', onKey);
+          return;
+        }
+        if (e.key === 'ArrowLeft') { idx = (idx - 1 + list.length) % list.length; show(); }
+        else if (e.key === 'ArrowRight') { idx = (idx + 1) % list.length; show(); }
+      };
+      document.addEventListener('keydown', onKey);
+      show();
     };
 
     const draw = () => {
-      const al = albums[alIdx];
-      if (!al) {
-        root.innerHTML = '<p style="color:var(--mut)">No albums found.</p>';
+      const current = activeAlbum === 'All'
+        ? { title: 'Image Portfolio', desc: `${allPhotos.length} curated monochrome & colour frames across ${albums.length} collections.`, photos: allPhotos }
+        : albums.find(a => a.title === activeAlbum) || albums[0];
+      if (!current) {
+        root.innerHTML = '<p style="color:var(--mut)">No photography collections found.</p>';
         return;
       }
-      const spreads = getSpreads(al);
-      if (spreadIdx >= spreads.length) spreadIdx = 0;
-      const cur = spreads[spreadIdx];
-      const lead = cur.lead;
-      const ex = Object.assign({ location: lead.location }, lead.exif || {});
-      const exifStr = ['camera', 'lens', 'aperture', 'shutter', 'iso', 'focal', 'date', 'location']
-        .filter(k => ex[k])
-        .map(k => `<span>${esc(ex[k])}</span>`)
-        .join('');
 
       root.innerHTML = `
-        <div class="pb-bar">
+        <div class="glass-bar">
           <div>
-            <h1 style="margin:0;font:italic 400 clamp(1.6rem,3vw,2.4rem)/1.05 var(--f-serif)">Photobook — ${esc(al.title)}</h1>
-            <p style="margin:.15rem 0 0;color:var(--mut);font-size:.92rem">${esc(al.desc || '')}</p>
+            <h1>${esc(current.title === 'Image Portfolio' ? 'Image Portfolio' : current.title)}</h1>
+            <p>${esc(current.desc || '')}</p>
           </div>
-          <div class="pb-albums" role="tablist" aria-label="Albums">
-            ${albums.map((a, i) => `<button type="button" class="v2-chip${i === alIdx ? ' on' : ''}" data-al="${i}">${esc(a.title)} (${a.photos.length})</button>`).join('')}
+          <div class="glass-pills" role="tablist" aria-label="Collections">
+            <button type="button" class="glass-chip${activeAlbum === 'All' ? ' on' : ''}" data-gal="All">All (${allPhotos.length})</button>
+            ${albums.map(a => `<button type="button" class="glass-chip${activeAlbum === a.title ? ' on' : ''}" data-gal="${esc(a.title)}">${esc(a.title)} (${a.photos.length})</button>`).join('')}
           </div>
         </div>
-        <div class="pb-spread" aria-live="polite">
-          <section class="pb-page" aria-label="Left spread page">
-            <img class="pb-lead-photo" src="${esc(lead.src)}" alt="${esc(lead.title)}" data-zoom="0">
-            <div class="pb-meta">
-              <h2>${esc(lead.title)}</h2>
-              ${lead.desc ? `<p>${esc(lead.desc)}</p>` : ''}
-              ${exifStr ? `<div class="pb-exif">${exifStr}</div>` : ''}
-            </div>
-          </section>
-          <div class="pb-spine" aria-hidden="true"></div>
-          <section class="pb-page" aria-label="Right spread page">
-            <div class="pb-pair-grid">
-              ${cur.right.length
-                ? cur.right.map((p, k) => `
-                  <button type="button" class="pb-shot-btn" data-zoom="${k + 1}">
-                    <img src="${esc(p.src)}" alt="${esc(p.title)}" loading="lazy">
-                    <b>${esc(p.title)}</b>
-                    ${p.desc ? `<span>${esc(p.desc)}</span>` : ''}
-                  </button>`).join('')
-                : `<div style="display:grid;place-items:center;text-align:center;color:var(--mut);padding:2rem">
-                    <p style="margin:0;font:italic 400 1.2rem var(--f-serif)">End of ${esc(al.title)}</p>
-                  </div>`}
-            </div>
-            <div class="pb-pager">
-              <button type="button" class="v2-btn" id="prevSpread"${spreadIdx === 0 ? ' disabled style="opacity:.4;pointer-events:none"' : ''}>← Previous</button>
-              <span style="color:var(--mut)">Spread ${spreadIdx + 1} / ${spreads.length}</span>
-              <button type="button" class="v2-btn" id="nextSpread"${spreadIdx >= spreads.length - 1 ? ' disabled style="opacity:.4;pointer-events:none"' : ''}>Next →</button>
-            </div>
-          </section>
+        <div class="glass-masonry">
+          ${current.photos.map((p, idx) => `<button type="button" class="glass-card" data-gidx="${idx}" aria-label="${esc(p.title)}">
+            <img src="${esc(p.src)}" alt="${esc(p.title)}" loading="lazy">
+            <div class="glass-cap"><b>${esc(p.title)}</b><span>${esc(p.album)}${p.desc ? ` · ${esc(p.desc)}` : ''}</span></div>
+          </button>`).join('')}
         </div>`;
 
-      root.querySelectorAll('[data-al]').forEach(b => {
-        b.onclick = () => {
-          alIdx = +b.dataset.al;
-          spreadIdx = 0;
+      root.querySelectorAll('[data-gal]').forEach(btn => {
+        btn.onclick = () => {
+          activeAlbum = btn.dataset.gal;
           draw();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
         };
       });
-      document.getElementById('prevSpread').onclick = () => { if (spreadIdx > 0) { spreadIdx--; draw(); } };
-      document.getElementById('nextSpread').onclick = () => { if (spreadIdx < spreads.length - 1) { spreadIdx++; draw(); } };
-      const spreadPhotos = [lead, ...cur.right];
-      root.querySelectorAll('[data-zoom]').forEach(el => {
-        el.onclick = () => {
-          const p = spreadPhotos[+el.dataset.zoom];
-          if (!p) return;
-          openModal(al.title, p.title, `<img src="${esc(p.src)}" alt="${esc(p.title)}" style="width:100%;max-height:70dvh;object-fit:contain;border-radius:6px;margin:.5rem 0">${p.desc ? `<p style="margin:0;color:var(--mut);font-size:.94rem">${esc(p.desc)}</p>` : ''}`);
-        };
+      root.querySelectorAll('[data-gidx]').forEach(card => {
+        card.onclick = () => openLightbox(current.photos, +card.dataset.gidx);
       });
     };
     draw();

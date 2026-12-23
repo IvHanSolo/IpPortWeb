@@ -1,82 +1,169 @@
 ﻿{
     "intro":  "Welcome to a glimpse of my work. I hope that you enjoy your journey and gain an understanding of what I can do, and why I do it.",
     "about":  {
+                  "headline":  "Creative & Communications Professional",
+                  "location":  "Mumbai, Maharashtra, India",
                   "photo":  "images/profile.webp",
-                  "email":  "Ivan913.ip@gmail.com",
+                  "email":  "ivan913.ip@gmail.com",
                   "phone":  "+91 93172 91752",
                   "instagram":  "pp_fr_2",
                   "education":  [
                                     {
-                                        "role":  "MBA, Communications Management",
-                                        "org":  "FLAME University",
-                                        "when":  "2025 to 2027",
-                                        "note":  "Major in Film and Television, minor in Digital Marketing and Communication"
+                                        "role":  "Master of Business Administration (Communications Management)",
+                                        "org":  "FLAME University, Pune",
+                                        "when":  "Aug 2025 — Present",
+                                        "note":  "Major: Film and Television | Minor: Digital Marketing and Communication"
                                     },
                                     {
                                         "role":  "Bachelor of Mass Media and Communication (Advertising)",
                                         "org":  "St. Xavier\u0027s College, Mumbai",
-                                        "when":  "2024"
+                                        "when":  "Aug 2021 — Mar 2024"
                                     }
                                 ],
                   "work":  [
                                {
-                                   "title":  "Internships",
+                                   "title":  "Work Experience",
                                    "items":  [
                                                  {
-                                                     "role":  "Creative Strategy and Event Management",
-                                                     "org":  "Entre Nous Experiences, Pune",
-                                                     "when":  "May to July 2026",
+                                                     "role":  "Creative Strategy & Event Management Intern",
+                                                     "org":  "Entre Nous Experiences Pvt. Ltd., Pune",
+                                                     "when":  "May 2026 — Jul 2026",
                                                      "points":  [
-                                                                    "Built 14 to 15 client and internal presentations from scratch.",
-                                                                    "Developed destination proposals for Jordan, Lebanon, Doha and Phuket.",
-                                                                    "Coordinated with 25 to 30 vendors and supported backstage production."
+                                                                    "Created 14–15 client and internal presentations using Google Slides and Canva for corporate, luxury and destination-based events.",
+                                                                    "Researched and developed destination proposals for Jordan, Lebanon, Doha and Phuket, including hotels, DMCs, experiences, itineraries and hospitality recommendations.",
+                                                                    "Coordinated with 25–30 vendors across décor, entertainment, gifting, hospitality and technical production to obtain quotations and support planning.",
+                                                                    "Assisted with event concepts, invitation creatives, marketing collateral and proposal documentation for EO, YPO and private clients.",
+                                                                    "Prepared pre-event checklists, purchase sheets, vendor databases and logistics trackers; supported backstage operations at EO Pune President’s Bash and on-ground logistics for Poona Club Muzzingo."
                                                                 ]
                                                  },
                                                  {
-                                                     "role":  "Social Media",
+                                                     "role":  "Social Media Intern",
                                                      "org":  "Caliac Studios, Thane",
-                                                     "when":  "December 2024 to May 2025",
+                                                     "when":  "Dec 2024 — May 2025",
                                                      "points":  [
-                                                                    "Created static and video content, managed publishing across Instagram, LinkedIn and YouTube.",
-                                                                    "Assisted with scripting and worked on set during shoots."
+                                                                    "Created static and video content for in-house and client-facing digital platforms; managed publishing workflows across Instagram, LinkedIn and YouTube.",
+                                                                    "Wrote captions, descriptions and copy aligned with creative direction and brand tone; assisted in scripting digital-first video and promotional content.",
+                                                                    "Developed YouTube titles, taglines and metadata; supported shoots with lighting, setup and coordination, working across creative and production teams."
                                                                 ]
                                                  },
                                                  {
-                                                     "role":  "Creative and Production Assistant",
+                                                     "role":  "Creative & Production Assistant",
                                                      "org":  "Juggernaut Productions, Andheri",
-                                                     "when":  "May to July 2022",
+                                                     "when":  "May 2022 — Jul 2022",
                                                      "points":  [
-                                                                    "Post-production support on Shoorveer (2022) and Avrodh: The Siege Within 2 (2022)."
+                                                                    "Assisted across creative and production processes during post-production stages.",
+                                                                    "Contributed to scripted series including Shoorveer (2022) and Avrodh: The Siege Within 2 (2022).",
+                                                                    "Supported coordination between creative, editorial and production teams during revisions and deliverables.",
+                                                                    "Gained exposure to professional production pipelines and studio workflows."
                                                                 ]
                                                  }
                                              ]
                                },
                                {
-                                   "title":  "Live events",
-                                   "points":  [
-                                                  "Stagehand volunteer, Lollapalooza India, February 2023.",
-                                                  "Production support, Eco Technology Leadership Summit, Jio World Centre."
-                                              ]
+                                   "title":  "Freelance & Live Events",
+                                   "items":  [
+                                                 {
+                                                     "role":  "Stagehand Volunteer — Lollapalooza",
+                                                     "org":  "Mahalaxmi",
+                                                     "when":  "Feb 2023",
+                                                     "points":  [
+                                                                    "Assisted with stage setup, backstage coordination and on-ground production operations during a large-scale live music festival."
+                                                                ]
+                                                 },
+                                                 {
+                                                     "role":  "Event Photographer / Volunteer — Indie Comix Fest",
+                                                     "org":  "Bangalore",
+                                                     "when":  "Nov 2026",
+                                                     "points":  [
+                                                                    "Photographed and documented event activities as a volunteer photographer."
+                                                                ]
+                                                 }
+                                             ]
                                },
                                {
-                                   "title":  "Leadership",
-                                   "points":  [
-                                                  "Design Co-Head, The Front Row, FLAME University.",
-                                                  "Social media team, FLAME Music Club and First Cut.",
-                                                  "Creative design and visual media for Zephyrus, Zeitgeist and Malhar, 2022 to 2024."
-                                              ]
+                                   "title":  "Projects & Creative Work",
+                                   "items":  [
+                                                 {
+                                                     "role":  "Comic Book (Work in Progress)",
+                                                     "org":  "Independent collaborative project",
+                                                     "when":  "ongoing, 5 years",
+                                                     "points":  [
+                                                                    "Co-developing an original comic book with a creative collaborator, serving as primary writer and co-ideator, with involvement in narrative development and creative direction."
+                                                                ]
+                                                 },
+                                                 {
+                                                     "role":  "Advertising Assignments",
+                                                     "org":  "Academic Projects",
+                                                     "points":  [
+                                                                    "Worked independently as ideator, writer, director of photography and editor across multiple advertising assignments."
+                                                                ]
+                                                 },
+                                                 {
+                                                     "role":  "Short Film",
+                                                     "org":  "Academic Project",
+                                                     "points":  [
+                                                                    "Contributed as a writer to a short narrative film, supporting story development and script execution."
+                                                                ]
+                                                 },
+                                                 {
+                                                     "role":  "Theatre",
+                                                     "org":  "College Production",
+                                                     "points":  [
+                                                                    "Served as ideator, writer, and actor, contributing to narrative development and live performance."
+                                                                ]
+                                                 }
+                                             ]
                                },
                                {
-                                   "title":  "Skills",
+                                   "title":  "Leadership & Campus Involvement",
+                                   "items":  [
+                                                 {
+                                                     "role":  "Design Co-Head, The Front Row, FLAME University",
+                                                     "when":  "2025 — 2026",
+                                                     "points":  [
+                                                                    "Led design initiatives and created promotional creatives for student events and campaigns."
+                                                                ]
+                                                 },
+                                                 {
+                                                     "role":  "Social Media Team Member, FLAME Music Club",
+                                                     "when":  "2025 — 2026",
+                                                     "points":  [
+                                                                    "Developed social media content and promotional creatives for club activities."
+                                                                ]
+                                                 },
+                                                 {
+                                                     "role":  "Social Media Team Member, First Cut, FLAME University",
+                                                     "when":  "2025 — 2026",
+                                                     "points":  [
+                                                                    "Assisted in creating digital content and publicity for student-led film initiatives."
+                                                                ]
+                                                 },
+                                                 {
+                                                     "role":  "Creative Design & Visual Media, Zephyrus, Zeitgeist & Malhar - St Xaviers",
+                                                     "when":  "2022 — 2024",
+                                                     "points":  [
+                                                                    "Created digital creatives, promotional material and merchandise; contributed photography, videography and visual storytelling for college festivals."
+                                                                ]
+                                                 }
+                                             ]
+                               },
+                               {
+                                   "title":  "Core Skills",
                                    "tags":  [
-                                                "Scripting",
-                                                "On-set assistance",
-                                                "Post-production",
-                                                "Social media strategy",
-                                                "Photography",
-                                                "Videography",
-                                                "Photoshop",
-                                                "Lightroom"
+                                                "Creative development & scripting",
+                                                "Content strategy",
+                                                "Production coordination",
+                                                "Client & stakeholder communication",
+                                                "Project organisation",
+                                                "Research & analytical thinking",
+                                                "Creative problem-solving",
+                                                "Team collaboration",
+                                                "Adaptability",
+                                                "Attention to detail",
+                                                "Photography & videography",
+                                                "Basic video editing",
+                                                "Adobe Photoshop & Lightroom",
+                                                "Microsoft Office"
                                             ]
                                }
                            ]
@@ -4329,7 +4416,7 @@
                   },
     "pages":  {
                   "about":  {
-                                "body":  "I\u0027m a 24-year-old creative with a background in fine arts and a keen interest in audio-visual storytelling, music, and the many ways people experience media. As an avid gamer, comic and manga reader, and film enthusiast, I enjoy exploring stories across different formats and mediums. There\u0027s always more to watch, read, listen to, learn, and create than time allows, but I\u0027m constantly looking for ways to expand my creative horizons and turn that curiosity into meaningful work."
+                                "body":  "Creative and production-oriented communications professional pursuing an MBA in Communications Management at FLAME University, with experience across film, television, advertising, digital content and live events. Proven ability to support scripting, content creation, research, coordination and on-ground production, with a strong focus on turning creative ideas into polished deliverables. Interested in creative management, brand communication and production roles."
                             }
               }
 }

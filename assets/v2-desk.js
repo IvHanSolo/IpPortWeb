@@ -1005,19 +1005,19 @@
         : '';
       desc = asn?.desc || 'Academic assignments, research decks, and presentations.';
     } else if (key === 'idcard') {
-      kicker = 'Profile';
+      kicker = 'About Me';
       const a = siteData?.about || {};
-      const bio = siteData?.pages?.about?.body || 'Creative and production-focused communications professional.';
-      const edu = a.education?.[0];
+      const titleLine = a.headline || 'Creative Storyteller and Professional Bullshitter';
+      const brief = a.brief || 'Hi, I am Ivan and I just want to create. I care less about fitting into one neat job title and more about taking a half-baked idea and turning it into something people actually want to watch, read, or experience.';
       bodyHtml = `<div class="preview-about">
         <img src="${esc(a.photo || 'images/profile.webp')}" alt="Ivan Philips">
         <div style="min-width:0">
-          <b style="display:block;font:700 1rem/1.2 var(--f-serif)">Ivan Philips</b>
-          <small style="display:block;color:var(--mut);margin:.15rem 0 .35rem">${esc(edu ? `${edu.role} · ${edu.org}` : 'Audio-visual storytelling')}</small>
-          <p style="margin:0;font-size:.82rem;color:var(--mut);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${esc(bio)}</p>
+          <b style="display:block;font:400 1.05rem/1.15 var(--f-display)">Ivan Philips</b>
+          <small style="display:block;color:var(--mut);font:400 .78rem/1.25 var(--f-sub);margin:.18rem 0 .42rem">${esc(titleLine)}</small>
+          <p style="margin:0;font-size:.82rem;line-height:1.45;color:var(--ink)">${esc(brief)}</p>
         </div>
       </div>`;
-      desc = 'Background, internships, live events, leadership, and contact details.';
+      desc = 'Full resume, experience, live events, leadership, and contact details.';
     } else if (key === 'diary') {
       kicker = 'Journal';
       bodyHtml = trioHtml([

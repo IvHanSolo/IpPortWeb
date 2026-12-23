@@ -399,7 +399,7 @@
     root.innerHTML = `
       <div class="v2-hero">
         <h1>Ivan Philips</h1>
-        <p>${esc(a.headline || 'Creative & Communications Professional')}${a.location ? ` · ${esc(a.location)}` : ''}</p>
+        <p>${esc(a.headline || 'Creative Storyteller and Professional Bullshitter')}${a.location ? ` · ${esc(a.location)}` : ''}</p>
       </div>
       <div class="v2-about-grid">
         <div>
@@ -414,8 +414,9 @@
           </div>
         </div>
         <div>
+          ${a.brief ? `<p style="margin:0 0 1.4rem;font-size:1.08rem;line-height:1.65">${esc(a.brief)}</p>` : ''}
           <h2 style="margin:0 0 .6rem;font:400 1.65rem/1.15 var(--f-display);letter-spacing:-.025em">Professional Summary</h2>
-          <p style="margin:0 0 1rem;font-size:1.02rem;line-height:1.65">${esc(body)}</p>
+          <p style="margin:0 0 1rem;font-size:1.02rem;line-height:1.65;color:var(--mut)">${esc(body)}</p>
           <div class="v2-cv-section">
             <h2>Education</h2>
             ${(a.education || []).map(renderEntry).join('')}

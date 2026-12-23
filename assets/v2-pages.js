@@ -492,6 +492,10 @@
         return;
       }
 
+      const colCount = window.innerWidth <= 680 ? 2 : window.innerWidth <= 980 ? 3 : 4;
+      const cols = Array.from({ length: colCount }, () => []);
+      current.photos.forEach((p, idx) => cols[idx % colCount].push({ p, idx }));
+
       root.innerHTML = `
         <div class="glass-bar">
           <div>
@@ -504,10 +508,10 @@
           </div>
         </div>
         <div class="glass-masonry">
-          ${current.photos.map((p, idx) => `<button type="button" class="glass-card" data-gidx="${idx}" aria-label="${esc(p.title)}">
-            <img src="${esc(p.src)}" alt="${esc(p.title)}" loading="lazy">
+          ${cols.map(col => `<div class="glass-col">${col.map(({ p, idx }) => `<button type="button" class="glass-card" data-gidx="${idx}" aria-label="${esc(p.title)}">
+            <img src="${esc(p.src)}" alt="${esc(p.title)}"${idx < 16 ? '' : ' loading="lazy"'}>
             <div class="glass-cap"><b>${esc(p.title)}</b><span>${esc(p.album)}${p.desc ? ` · ${esc(p.desc)}` : ''}</span></div>
-          </button>`).join('')}
+          </button>`).join('')}</div>`).join('')}
         </div>`;
 
       root.querySelectorAll('[data-gal]').forEach(btn => {

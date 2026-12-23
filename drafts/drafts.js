@@ -247,16 +247,16 @@
         </div>`;
 
       bar.innerHTML = `
-        <div style="display:flex;align-items:center;gap:.75rem;min-width:0">
-          <img src="${esc(rel(al.thumb || al.src))}" alt="" style="width:46px;height:46px;border-radius:4px;object-fit:cover">
-          <div style="min-width:0"><b style="display:block;font-size:.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(tracks[trackIdx])}</b><span style="font-size:.75rem;color:#a3a3a3">${esc(al.title)} · ${esc(al.artist || 'Ivan Philips')}</span></div>
+        <div style="display:flex;align-items:center;gap:.75rem;min-width:0;flex:1">
+          <img src="${esc(rel(al.thumb || al.src))}" alt="" style="width:46px;height:46px;border-radius:4px;object-fit:cover;flex:none">
+          <div style="min-width:0;flex:1"><b style="display:block;font-size:.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(tracks[trackIdx])}</b><span style="display:block;font-size:.75rem;color:#a3a3a3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(al.title)} · ${esc(al.artist || 'Ivan Philips')}</span></div>
         </div>
-        <div style="display:flex;align-items:center;gap:.85rem">
+        <div style="display:flex;align-items:center;gap:.85rem;flex:none">
           <button type="button" id="spotPrev" style="font-size:1rem">⏮</button>
           <button type="button" id="spotPlay" style="width:34px;height:34px;border-radius:50%;background:#1db954;color:#000;font-weight:800;display:grid;place-items:center">${playing ? '❚❚' : '▶'}</button>
           <button type="button" id="spotNext" style="font-size:1rem">⏭</button>
         </div>
-        <div style="display:flex;align-items:center;gap:.5rem">
+        <div class="spot-bar-back" style="display:flex;align-items:center;gap:.5rem;flex:none">
           <a href="../other-works.html?folder=Album%20Art" class="draft-pill" style="font-size:.76rem;padding:.28rem .7rem">← Current V2</a>
         </div>`;
 

@@ -3,6 +3,7 @@ CREATE TABLE IF NOT EXISTS notes (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   author TEXT NOT NULL,
   body TEXT NOT NULL,
+  drawing TEXT DEFAULT '',
   visitor_hash TEXT NOT NULL,
   pos_x REAL NOT NULL,
   pos_y REAL NOT NULL,

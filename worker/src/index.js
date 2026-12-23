@@ -9,7 +9,7 @@
 
 const enc = new TextEncoder();
 const dec = new TextDecoder();
-const MAX_BODY_BYTES = 4096;
+const MAX_BODY_BYTES = 131072;
 const PBKDF2_ITERS = 100000;
 
 function corsHeaders(request, env) {
@@ -188,13 +188,14 @@ export default {
       // GET /api/notes
       if (path === '/api/notes' && request.method === 'GET') {
         const { results } = await env.DB.prepare(
-          'SELECT id, author, body, visitor_hash, pos_x, pos_y, rot0, rot1, dur, created_at FROM notes ORDER BY id DESC LIMIT 40'
+          'SELECT id, author, body, drawing, visitor_hash, pos_x, pos_y, rot0, rot1, dur, created_at FROM notes ORDER BY id DESC LIMIT 40'
         ).all();
 
         const notes = (results || []).map(r => ({
           id: r.id,
           author: r.author,
           text: r.body,
+          drawing: r.drawing || '',
           x: r.pos_x,
           y: r.pos_y,
           r0: r.rot0,
@@ -211,8 +212,10 @@ export default {
         const body = await readJsonLimited(request);
         const author = String(body.author || '').trim().slice(0, 24);
         const text = String(body.text || '').trim().slice(0, 140);
-        if (!author || !text) {
-          return json({ error: 'Name and note are required.' }, 400, cors);
+        const rawDraw = String(body.drawing || '');
+        const drawing = /^data:image\/png;base64,[A-Za-z0-9+/=]{20,90000}$/.test(rawDraw) ? rawDraw : '';
+        if (!author || (!text && !drawing)) {
+          return json({ error: 'Name and note or drawing are required.' }, 400, cors);
         }
 
         // Hidden server-side trigger check (never stored in public notes)
@@ -236,8 +239,8 @@ export default {
         const layout = noteLayout(Number(countRes?.cnt || 0));
 
         const ins = await env.DB.prepare(
-          'INSERT INTO notes (author, body, visitor_hash, pos_x, pos_y, rot0, rot1, dur) VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING id, created_at'
-        ).bind(author, text, vHash, layout.x, layout.y, layout.r0, layout.r1, layout.dur).first();
+          'INSERT INTO notes (author, body, drawing, visitor_hash, pos_x, pos_y, rot0, rot1, dur) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id, created_at'
+        ).bind(author, text, drawing, vHash, layout.x, layout.y, layout.r0, layout.r1, layout.dur).first();
 
         console.log(JSON.stringify({ event: 'note_created', id: ins?.id }));
         return json({
@@ -245,6 +248,7 @@ export default {
             id: ins.id,
             author,
             text,
+            drawing,
             x: layout.x,
             y: layout.y,
             r0: layout.r0,

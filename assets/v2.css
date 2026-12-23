@@ -56,7 +56,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   transform:translateY(8px) scale(.98);transition:transform .22s ease;
 }
 .v2-modal-backdrop.open .v2-modal{transform:none}
-.v2-modal.compact{max-width:410px}
+.v2-modal.compact{max-width:480px}
+.v2-modal.notes-modal{max-width:530px}
 .v2-modal-hdr{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem}
 .v2-kicker{margin:0;font:400 .72rem/1.2 var(--f-sans);letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
 .v2-modal h2{margin:.2rem 0 .4rem;font:italic 400 1.65rem/1.15 var(--f-serif)}
@@ -206,16 +207,40 @@ html[data-theme-mode="dark"] .desk-item:focus-visible{
 }
 .welcome-sub:hover{opacity:1}
 
-/* Album 3-photo preview strip inside desk modal */
+/* Album / universal 3-card preview strip inside desk modal */
 .album-trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem;margin:.85rem 0}
-.album-shot{padding:.35rem;border:1px solid var(--line);border-radius:6px;background:var(--paper);text-align:center}
+.album-shot{padding:.4rem;border:1px solid var(--line);border-radius:6px;background:var(--paper);text-align:center;min-width:0}
 .album-shot img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:4px;margin-bottom:.35rem}
+.album-shot .preview-thumb{width:100%;aspect-ratio:1;border-radius:4px;margin-bottom:.35rem;background:var(--surface-alt);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:.5rem;overflow:hidden}
+.album-shot .preview-thumb span{font:700 .78rem/1.2 var(--f-serif);text-align:center;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.album-shot .preview-thumb small{margin-top:.25rem;font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
 .album-shot b{display:block;font:700 .78rem/1.2 var(--f-serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.album-shot small{display:block;font:400 .7rem/1.2 var(--f-sans);color:var(--mut)}
+.album-shot small{display:block;font:400 .7rem/1.2 var(--f-sans);color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.preview-about{display:grid;grid-template-columns:96px 1fr;gap:.85rem;align-items:center;margin:.85rem 0;padding:.65rem;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
+.preview-about img{width:96px;height:112px;object-fit:cover;object-position:center 20%;border-radius:6px;border:1px solid var(--line);display:block}
+@media(max-width:480px){.album-trio{grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem}.preview-about{grid-template-columns:76px 1fr}.preview-about img{width:76px;height:90px}}
 
-/* Notes modal list */
-.notes-list{display:grid;gap:.45rem;max-height:200px;overflow-y:auto;margin:.7rem 0}
+/* Notes modal list & floating drawings */
+.notes-list{display:grid;gap:.45rem;max-height:190px;overflow-y:auto;margin:.6rem 0}
 .note-row{display:flex;align-items:flex-start;justify-content:space-between;gap:.6rem;padding:.55rem .7rem;border:1px solid var(--line);border-radius:8px;font-size:.86rem}
+.note-sketch{display:block;width:100%;max-height:110px;object-fit:contain;border-radius:4px;margin-top:.3rem;background:transparent}
+.bg-note .note-sketch{max-height:76px}
+
+/* Sticky Notes Drawing Studio */
+.draw-tabs{display:flex;gap:.4rem;margin:.55rem 0 .45rem}
+.draw-studio{display:grid;gap:.5rem;margin-top:.4rem;padding:.6rem;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
+.draw-bar{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem}
+.draw-mini{padding:.22rem .55rem;border-radius:6px;border:1px solid var(--line);font:400 .76rem/1.15 var(--f-sans);color:var(--mut);transition:all .15s}
+.draw-mini:hover,.draw-mini.on{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+.draw-sliders{display:grid;grid-template-columns:1fr 1fr;gap:.55rem;font-size:.74rem;color:var(--mut)}
+.draw-sliders label{display:flex;flex-direction:column;gap:.18rem}
+.draw-sliders input[type="range"]{width:100%;accent-color:var(--ink);margin:0}
+.draw-colors{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem}
+.draw-swatch{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--line);padding:0;flex:none;transition:transform .14s}
+.draw-swatch.on{border-color:var(--ink);transform:scale(1.18);box-shadow:0 0 0 2px var(--paper),0 0 0 3.5px var(--ink)}
+.draw-picker{width:24px;height:22px;padding:0;border:1px solid var(--line);border-radius:4px;background:none;cursor:pointer}
+.draw-stage{position:relative;width:100%;aspect-ratio:16/10;border:1.5px solid var(--ink);border-radius:8px;background:var(--surface);overflow:hidden;touch-action:none;cursor:crosshair}
+.draw-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 
 /* Mobile desk layout: tighten edge objects slightly while keeping zero-scroll */
 @media(max-width:760px){

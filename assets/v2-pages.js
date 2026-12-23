@@ -529,18 +529,33 @@
 
   const TYPEFACE_ARCHIVE = [
     {
-      name: 'Korosu',
-      creator: 'Febrie Setiawan — Marvadesign (Marvatype)',
-      style: 'Japanese-style display sans',
-      src: 'assets/archive/typefaces/korosu-marvadesign.jpg'
+      name: 'Kenjiro (CF Kenjiro Demo)',
+      creator: 'Indotype (Creatifont Studios)',
+      style: 'Decorative Japanese sans (Display Headlines)',
+      src: 'assets/archive/typefaces/kenjiro-indotype.jpg'
     },
     {
-      name: 'Kenjiro',
-      creator: 'Indotype (Creatifont Studios)',
-      style: 'Decorative Japanese sans',
-      src: 'assets/archive/typefaces/kenjiro-indotype.jpg'
+      name: 'Logreto (Logreto Demo)',
+      creator: 'Ghina Luthfiarieska — Font Liner (Fontliner)',
+      style: 'Subtext & Kickers Typeface',
+      src: ''
+    },
+    {
+      name: 'Korosu',
+      creator: 'Febrie Setiawan — Marvadesign (Marvatype)',
+      style: 'Japanese-style display sans (Archived Specimen)',
+      src: 'assets/archive/typefaces/korosu-marvadesign.jpg'
     }
   ];
+
+  const typefaceCardsMarkup = (tagLabel) => TYPEFACE_ARCHIVE.map((t, idx) => `<article class="v2-card">
+    ${t.src
+      ? `<button type="button" class="v2-thumb" data-tpref="${idx}" style="width:100%;padding:0;cursor:zoom-in"><img src="${esc(t.src)}" alt="${esc(t.name)} typeface specimen" loading="lazy" style="object-position:center top"></button>`
+      : `<div class="v2-thumb" style="padding:1rem;text-align:center"><span style="font:400 1.35rem/1.3 var(--f-sub)">Aa Bb Cc<br>Subtexts &amp; Notes</span></div>`}
+    <div class="v2-tags"><span>${esc(tagLabel)}</span><span>${esc(t.style)}</span></div>
+    <h3>${esc(t.name)}</h3>
+    <p>${esc(t.creator)}</p>
+  </article>`).join('');
 
   function renderThanks(data) {
     const items = data.thanks || [];
@@ -575,21 +590,14 @@
       <section class="v2-cv-section">
         <h2>Typeface &amp; Visual Credits</h2>
         <div class="v2-grid" style="align-items:start">
-          ${TYPEFACE_ARCHIVE.map((t, idx) => `<article class="v2-card">
-            <button type="button" class="v2-thumb" data-tpref="${idx}" style="width:100%;padding:0;cursor:zoom-in">
-              <img src="${esc(t.src)}" alt="${esc(t.name)} typeface specimen" loading="lazy" style="object-position:center top">
-            </button>
-            <div class="v2-tags"><span>Typeface</span><span>${esc(t.style)}</span></div>
-            <h3>${esc(t.name)}</h3>
-            <p>${esc(t.creator)}</p>
-          </article>`).join('')}
+          ${typefaceCardsMarkup('Typeface')}
         </div>
       </section>`;
 
     root.querySelectorAll('[data-tpref]').forEach(btn => {
       btn.onclick = () => {
         const t = TYPEFACE_ARCHIVE[+btn.dataset.tpref];
-        if (!t) return;
+        if (!t || !t.src) return;
         openModal('Typeface Specimen', `${t.name} — ${t.creator}`, `<img src="${esc(t.src)}" alt="${esc(t.name)}" style="width:100%;max-height:74dvh;object-fit:contain;border-radius:6px;margin:.5rem 0"><p style="margin:0;color:var(--mut);font-size:.9rem">${esc(t.style)}</p>`);
       };
     });
@@ -636,14 +644,7 @@
         <section class="v2-cv-section">
           <h2>Archived Typeface Specimens</h2>
           <div class="v2-grid" style="align-items:start">
-            ${TYPEFACE_ARCHIVE.map((t, idx) => `<article class="v2-card">
-              <button type="button" class="v2-thumb" data-tpref="${idx}" style="width:100%;padding:0;cursor:zoom-in">
-                <img src="${esc(t.src)}" alt="${esc(t.name)} typeface specimen" loading="lazy" style="object-position:center top">
-              </button>
-              <div class="v2-tags"><span>Typeface Reference</span><span>${esc(t.style)}</span></div>
-              <h3>${esc(t.name)}</h3>
-              <p>${esc(t.creator)}</p>
-            </article>`).join('')}
+            ${typefaceCardsMarkup('Typeface Reference')}
           </div>
         </section>`;
 

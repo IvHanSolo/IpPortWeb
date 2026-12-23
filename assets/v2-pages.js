@@ -33,7 +33,7 @@
     ['other', 'other-works.html', 'Work & Assignments'],
     ['about', 'about.html', 'About'],
     ['thanks', 'special-thanks.html', 'Thanks'],
-    ['archive', 'v1/index.html', 'Archive (V1)']
+    ['archive', 'archive.html', 'Archive']
   ];
   const hdr = document.getElementById('v2Hdr');
   if (hdr) {
@@ -541,8 +541,76 @@
         </section>`).join('')}`;
   }
 
+  function renderArchive() {
+    const versions = [
+      {
+        id: 'v1',
+        label: 'Website V1 (v1.0)',
+        year: 'Archive Edition',
+        href: 'v1/index.html',
+        desc: 'The original spiral-bound interactive portfolio book with dark & warm paper themes, drag-and-drop wall curation, and audio-visual players.'
+      },
+      {
+        id: 'v2',
+        label: 'Website V2 (Current)',
+        year: 'Latest Edition',
+        href: 'index.html',
+        desc: 'Monochrome desk landing page with corner-clustered objects, smoky reactive canvas, sticky notes guestbook, and two-page photobook.'
+      }
+    ];
+    let selected = versions[0];
+    const root = document.getElementById('v2Main');
+
+    const draw = () => {
+      root.innerHTML = `
+        <div style="margin-bottom:1.25rem">
+          <button type="button" id="archBack" class="v2-btn">← Back</button>
+        </div>
+        <div class="v2-hero">
+          <h1>Archive Vault</h1>
+          <p>Choose which version of the portfolio to open, then redirect directly to it.</p>
+        </div>
+        <div class="v2-chips" role="radiogroup" aria-label="Portfolio version">
+          ${versions.map(v => `<button type="button" class="v2-chip${v.id === selected.id ? ' on' : ''}" data-ver="${v.id}" aria-pressed="${v.id === selected.id}">${esc(v.label)}</button>`).join('')}
+        </div>
+        <article class="v2-card" style="max-width:560px">
+          <div class="v2-tags"><span>${esc(selected.year)}</span><span>${esc(selected.href)}</span></div>
+          <h3>${esc(selected.label)}</h3>
+          <p>${esc(selected.desc)}</p>
+          <div class="v2-card-actions" style="justify-content:space-between;flex-wrap:wrap;margin-top:.5rem">
+            <button type="button" id="archBackCard" class="v2-btn">← Back</button>
+            <button type="button" id="archGo" class="v2-btn primary">Go to ${esc(selected.label)} →</button>
+          </div>
+        </article>`;
+
+      const goBack = () => {
+        if (document.referrer && new URL(document.referrer).origin === location.origin && history.length > 1) {
+          history.back();
+        } else {
+          location.href = 'index.html';
+        }
+      };
+      document.getElementById('archBack').onclick = goBack;
+      document.getElementById('archBackCard').onclick = goBack;
+      document.getElementById('archGo').onclick = () => {
+        location.href = selected.href;
+      };
+      root.querySelectorAll('[data-ver]').forEach(btn => {
+        btn.onclick = () => {
+          selected = versions.find(v => v.id === btn.dataset.ver) || versions[0];
+          draw();
+        };
+      });
+    };
+    draw();
+  }
+
   /* ---- Boot ---- */
   if (!PAGE || PAGE === 'desk') return;
+  if (PAGE === 'archive') {
+    renderArchive();
+    return;
+  }
   fetch('content.json')
     .then(r => r.json())
     .then(data => {

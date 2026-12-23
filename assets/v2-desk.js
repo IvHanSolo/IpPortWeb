@@ -11,7 +11,7 @@
     idcard:    { label: 'About Me',      hint: 'click to open',      href: 'about.html' },
     diary:     { label: 'Substack',      hint: 'click to open',      href: 'https://substack.com/@ivanphilips', external: true },
     folder:    { label: 'Assignments',   hint: 'click to open',      href: 'other-works.html?folder=Assignments' },
-    safe:      { label: 'Archive',       hint: 'website v1',         href: 'v1/index.html' },
+    safe:      { label: 'Archive',       hint: 'choose version',     href: 'archive.html' },
     pencil:    { label: 'WIP',           hint: 'click to open',      href: 'other-works.html?folder=WIP' },
     paint:     { label: 'Artbook',       hint: 'coming soon',        status: 'soon', desc: 'Interactive Artbook sketches and paintings are coming soon.' },
     pen:       { label: 'Written Works', hint: 'click to open',      href: 'writing.html' }

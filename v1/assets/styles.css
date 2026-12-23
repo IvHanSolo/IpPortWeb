@@ -947,8 +947,10 @@ body.nt{padding-bottom:env(safe-area-inset-bottom,0px)!important}
 html[data-theme-mode="light"] .theme-toggle{background:rgba(255,255,255,.88);color:#141413;border-color:rgba(20,20,19,.22);box-shadow:0 4px 14px rgba(0,0,0,.14)}
 html[data-theme-mode="light"] .theme-toggle .tt-sun{display:none}
 html[data-theme-mode="light"] .theme-toggle .tt-moon{display:block}
+.theme-toggle.v2-back{right:auto;left:1rem;text-decoration:none;z-index:20}
 @media(max-width:900px){
   .theme-toggle{top:auto;bottom:calc(46px + env(safe-area-inset-bottom,0px));right:10px;width:2.35rem;height:2.35rem;padding:0;justify-content:center}
+  .theme-toggle.v2-back{left:10px;right:auto;width:auto;padding:0 .82rem}
   .theme-toggle .tt-lbl{display:none}
   body.nt .theme-toggle{bottom:calc(14px + env(safe-area-inset-bottom,0px))}
 }

@@ -189,8 +189,7 @@ function applyTheme(mode, save = false) {
 
   const v2Back = document.createElement('a');
   v2Back.href = '../index.html';
-  v2Back.className = 'theme-toggle';
-  v2Back.style.cssText = 'right:auto;left:1rem;text-decoration:none';
+  v2Back.className = 'theme-toggle v2-back';
   v2Back.textContent = '← V2 Desk';
   document.body.appendChild(v2Back);
 
@@ -1626,7 +1625,9 @@ function go(v, s = 0) {
   nav();
 }
 
+const V1_DIR = location.pathname.replace(/[^/]*$/, '');
 const pageOf = u => {
+  if (u.pathname.replace(/[^/]*$/, '') !== V1_DIR) return null;
   const f = u.pathname.split('/').pop() || 'index.html';
   return Object.keys(FILE).find(k => FILE[k] === f);
 };
@@ -1665,6 +1666,7 @@ addEventListener('popstate', () => {
 document.addEventListener('click', e => {
   const a = e.target.closest && e.target.closest('a[href]');
   if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target || a.hasAttribute('download')) return;
+  if (a.classList.contains('v2-back')) return;
   const u = new URL(a.href, location.href);
   if (u.origin !== location.origin) return;
   const v = pageOf(u);

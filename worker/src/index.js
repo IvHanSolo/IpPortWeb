@@ -188,7 +188,7 @@ export default {
       // GET /api/notes
       if (path === '/api/notes' && request.method === 'GET') {
         const { results } = await env.DB.prepare(
-          'SELECT id, author, body, drawing, visitor_hash, pos_x, pos_y, rot0, rot1, dur, created_at FROM notes ORDER BY id DESC LIMIT 40'
+          'SELECT id, author, body, drawing, note_color, visitor_hash, pos_x, pos_y, rot0, rot1, dur, created_at FROM notes ORDER BY id DESC LIMIT 40'
         ).all();
 
         const notes = (results || []).map(r => ({
@@ -196,6 +196,7 @@ export default {
           author: r.author,
           text: r.body,
           drawing: r.drawing || '',
+          color: r.note_color || '',
           x: r.pos_x,
           y: r.pos_y,
           r0: r.rot0,
@@ -214,6 +215,8 @@ export default {
         const text = String(body.text || '').trim().slice(0, 140);
         const rawDraw = String(body.drawing || '');
         const drawing = /^data:image\/png;base64,[A-Za-z0-9+/=]{20,90000}$/.test(rawDraw) ? rawDraw : '';
+        const rawColor = String(body.color || '').trim();
+        const noteColor = /^#[0-9a-f]{6}$/i.test(rawColor) ? rawColor : '';
         if (!author || (!text && !drawing)) {
           return json({ error: 'Name and note or drawing are required.' }, 400, cors);
         }
@@ -239,8 +242,8 @@ export default {
         const layout = noteLayout(Number(countRes?.cnt || 0));
 
         const ins = await env.DB.prepare(
-          'INSERT INTO notes (author, body, drawing, visitor_hash, pos_x, pos_y, rot0, rot1, dur) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id, created_at'
-        ).bind(author, text, drawing, vHash, layout.x, layout.y, layout.r0, layout.r1, layout.dur).first();
+          'INSERT INTO notes (author, body, drawing, note_color, visitor_hash, pos_x, pos_y, rot0, rot1, dur) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id, created_at'
+        ).bind(author, text, drawing, noteColor, vHash, layout.x, layout.y, layout.r0, layout.r1, layout.dur).first();
 
         console.log(JSON.stringify({ event: 'note_created', id: ins?.id }));
         return json({
@@ -249,6 +252,7 @@ export default {
             author,
             text,
             drawing,
+            color: noteColor,
             x: layout.x,
             y: layout.y,
             r0: layout.r0,

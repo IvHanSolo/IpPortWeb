@@ -109,14 +109,26 @@
     })
     .catch(() => {});
 
+  const noteInkColor = hex => {
+    const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex || '');
+    if (!m) return '';
+    const r = parseInt(m[1], 16), g = parseInt(m[2], 16), b = parseInt(m[3], 16);
+    return (0.299 * r + 0.587 * g + 0.114 * b) > 145 ? '#111111' : '#f4f4f0';
+  };
+
   /* ---- Floating Background Notes ---- */
   function renderBgNotes() {
     if (!bgNotesEl) return;
     bgNotesEl.innerHTML = notesList.slice(0, 10).map((n, i) => {
       const dx = ((i % 2 === 0 ? 1 : -1) * (10 + (i % 4) * 3)) + 'px';
       const dy = ((i % 3 === 0 ? -1 : 1) * (10 + (i % 3) * 3)) + 'px';
-      return `<div class="bg-note" style="left:${n.x}%;top:${n.y}%;--r0:${n.r0}deg;--r1:${n.r1}deg;--dx:${dx};--dy:${dy};--dur:${n.dur}s">` +
-        `<b>${esc(n.author)}</b>${n.text ? `<span>${esc(n.text)}</span>` : ''}${n.drawing ? `<img class="note-sketch" src="${esc(n.drawing)}" alt="Sketch by ${esc(n.author)}">` : ''}</div>`;
+      const validCol = /^#[0-9a-f]{6}$/i.test(n.color || '') ? n.color : '';
+      const inkCol = validCol ? noteInkColor(validCol) : '';
+      const colCss = validCol ? `;background:color-mix(in srgb,${validCol} 84%,transparent);color:${inkCol};border-color:color-mix(in srgb,${inkCol} 28%,transparent)` : '';
+      return `<div class="bg-note" style="left:${n.x}%;top:${n.y}%;--r0:${n.r0}deg;--r1:${n.r1}deg;--dx:${dx};--dy:${dy};--dur:${n.dur}s${colCss}">` +
+        `${n.text ? `<span>${esc(n.text)}</span>` : ''}` +
+        `${n.drawing ? `<img class="note-sketch" src="${esc(n.drawing)}" alt="Sketch by ${esc(n.author)}">` : ''}` +
+        `<small class="bg-note-sign">- ${esc(n.author)}</small></div>`;
     }).join('');
   }
 
@@ -396,8 +408,15 @@
     };
   }
 
-  /* ---- Sticky Notes Modal (Write + Draw) ---- */
+  /* ---- Sticky Notes Modal (Write + Draw + 24 Note Colours) ---- */
+  const NOTE_COLORS = [
+    '#fff9b1', '#ffe082', '#ffd1a3', '#ffb5a7', '#ffc6d9', '#f3c6f1',
+    '#dcd0ff', '#c7dbff', '#bceeff', '#bcece0', '#c8f2c2', '#e2f0b6',
+    '#ffffff', '#e6e2d8', '#d4d0c8', '#b8b8b2', '#8c8c85', '#4b4b47',
+    '#1c1c1a', '#243447', '#2f483b', '#5a2a33', '#6b4226', '#4a3563'
+  ];
   let noteMode = 'write';
+  let noteColor = '';
   let drawTool = 'pen';
   let drawBrush = 'round';
   let drawSize = 4;
@@ -448,12 +467,16 @@
     const rows = notesList.length
       ? notesList.map(n => {
           const canDel = Boolean(adminToken || n.mine);
-          return `<div class="note-row">
+          const validCol = /^#[0-9a-f]{6}$/i.test(n.color || '') ? n.color : '';
+          const inkCol = validCol ? noteInkColor(validCol) : '';
+          const rowStyle = validCol ? ` style="background:${validCol};color:${inkCol};border-color:color-mix(in srgb,${inkCol} 28%,transparent)"` : '';
+          return `<div class="note-row"${rowStyle}>
             <div style="min-width:0;flex:1">
-              <b>${esc(n.author)}${n.text ? ':' : ''}</b> ${n.text ? `<span>${esc(n.text)}</span>` : ''}
+              ${n.text ? `<span>${esc(n.text)}</span>` : ''}
               ${n.drawing ? `<img class="note-sketch" src="${esc(n.drawing)}" alt="Sketch by ${esc(n.author)}">` : ''}
+              <small class="note-row-sign">- ${esc(n.author)}</small>
             </div>
-            ${canDel ? `<button type="button" class="v2-btn" style="padding:.2rem .55rem;font-size:.76rem" data-del="${n.id}">${adminToken && !n.mine ? 'Remove' : 'Delete'}</button>` : ''}
+            ${canDel ? `<button type="button" class="v2-btn" style="padding:.2rem .55rem;font-size:.76rem${validCol ? `;border-color:${inkCol};color:${inkCol}` : ''}" data-del="${n.id}">${adminToken && !n.mine ? 'Remove' : 'Delete'}</button>` : ''}
           </div>`;
         }).join('')
       : '<p style="font-size:.88rem;color:var(--mut)">No notes yet.</p>';
@@ -481,6 +504,15 @@
           <input id="noteAuthor" class="v2-input" style="max-width:115px" type="text" placeholder="Name" maxlength="24" required>
           <input id="noteText" class="v2-input" type="text" placeholder="${noteMode === 'draw' ? 'Optional caption...' : 'Leave a note...'}" maxlength="140" ${noteMode === 'write' ? 'required' : ''}>
           <button type="submit" class="v2-btn primary">Post</button>
+        </div>
+        <div class="note-color-bar">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span>Note colour: <b id="noteColLabel">${noteColor ? esc(noteColor) : 'Default Paper'}</b></span>
+            <button type="button" id="noteColReset" style="font-size:.72rem;color:var(--mut)"${noteColor ? '' : ' hidden'}>Reset</button>
+          </div>
+          <div class="note-palette" id="notePalette">
+            ${NOTE_COLORS.map(c => `<button type="button" class="note-swatch${noteColor === c ? ' on' : ''}" data-npcol="${c}" style="background:${c}" aria-label="Note colour ${c}"></button>`).join('')}
+          </div>
         </div>
         <div id="drawStudio" class="draw-studio"${noteMode === 'draw' ? '' : ' hidden'}>
           <div class="draw-bar">
@@ -548,6 +580,26 @@
     const textIn = document.getElementById('noteText');
     const studio = document.getElementById('drawStudio');
     const errEl = document.getElementById('noteErr');
+    const colLbl = document.getElementById('noteColLabel');
+    const colReset = document.getElementById('noteColReset');
+
+    const syncNoteColorUI = () => {
+      modalBody.querySelectorAll('[data-npcol]').forEach(b => b.classList.toggle('on', b.dataset.npcol === noteColor));
+      if (colLbl) colLbl.textContent = noteColor || 'Default Paper';
+      if (colReset) colReset.hidden = !noteColor;
+    };
+    modalBody.querySelectorAll('[data-npcol]').forEach(btn => {
+      btn.onclick = () => {
+        noteColor = noteColor === btn.dataset.npcol ? '' : btn.dataset.npcol;
+        syncNoteColorUI();
+      };
+    });
+    if (colReset) {
+      colReset.onclick = () => {
+        noteColor = '';
+        syncNoteColorUI();
+      };
+    }
 
     modalBody.querySelectorAll('[data-nmode]').forEach(btn => {
       btn.onclick = () => {
@@ -790,7 +842,7 @@
         try {
           const res = await apiFetch('/api/notes', {
             method: 'POST',
-            body: JSON.stringify({ author, text, drawing: drawingData })
+            body: JSON.stringify({ author, text, drawing: drawingData, color: noteColor })
           });
           if (res.adminPrompt) {
             openOwnerAuth('login');
@@ -831,6 +883,7 @@
         author,
         text,
         drawing: drawingData,
+        color: noteColor,
         mine: true,
         x: sx + Math.round(Math.random() * 6 - 3),
         y: sy + Math.round(Math.random() * 6 - 3),

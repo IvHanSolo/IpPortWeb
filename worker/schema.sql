@@ -4,6 +4,7 @@ CREATE TABLE IF NOT EXISTS notes (
   author TEXT NOT NULL,
   body TEXT NOT NULL,
   drawing TEXT DEFAULT '',
+  note_color TEXT DEFAULT '',
   visitor_hash TEXT NOT NULL,
   pos_x REAL NOT NULL,
   pos_y REAL NOT NULL,

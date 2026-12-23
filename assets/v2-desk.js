@@ -45,6 +45,7 @@
   let siteData = null;
   let albumPhotos = [];
   let notesList = DEFAULT_NOTES.slice();
+  let bgNoteRefs = [];
   let visitorToken = '';
   let adminToken = '';
 
@@ -125,11 +126,18 @@
       const validCol = /^#[0-9a-f]{6}$/i.test(n.color || '') ? n.color : '';
       const inkCol = validCol ? noteInkColor(validCol) : '';
       const colCss = validCol ? `;background:color-mix(in srgb,${validCol} 84%,transparent);color:${inkCol};border-color:color-mix(in srgb,${inkCol} 28%,transparent)` : '';
-      return `<div class="bg-note" style="left:${n.x}%;top:${n.y}%;--r0:${n.r0}deg;--r1:${n.r1}deg;--dx:${dx};--dy:${dy};--dur:${n.dur}s${colCss}">` +
+      return `<div class="bg-note" data-nx="${n.x}" data-ny="${n.y}" style="left:${n.x}%;top:${n.y}%;--r0:${n.r0}deg;--r1:${n.r1}deg;--dx:${dx};--dy:${dy};--dur:${n.dur}s${colCss}">` +
         `${n.text ? `<span>${esc(n.text)}</span>` : ''}` +
         `${n.drawing ? `<img class="note-sketch" src="${esc(n.drawing)}" alt="Sketch by ${esc(n.author)}">` : ''}` +
         `<small class="bg-note-sign">- ${esc(n.author)}</small></div>`;
     }).join('');
+    bgNoteRefs = Array.from(bgNotesEl.querySelectorAll('.bg-note')).map(el => ({
+      el,
+      nx: (parseFloat(el.dataset.nx) || 50) / 100,
+      ny: (parseFloat(el.dataset.ny) || 50) / 100,
+      rx: 0,
+      ry: 0
+    }));
   }
 
   async function apiFetch(path, opts = {}) {
@@ -244,6 +252,22 @@
       }
       ctx.imageSmoothingEnabled = true;
       ctx.drawImage(off, 0, 0, canvas.width, canvas.height);
+
+      if (!reduceMotion && bgNoteRefs.length) {
+        for (let i = 0; i < bgNoteRefs.length; i++) {
+          const item = bgNoteRefs[i];
+          const ndx = item.nx - mx;
+          const ndy = item.ny - my;
+          const ndist = Math.hypot(ndx * 1.45, ndy) + 0.001;
+          const nwake = Math.exp(-ndist * 3.8);
+          const waveDrift = Math.sin(item.ny * 5.2 + t * 0.85) * 4;
+          const targetRx = nwake * ((ndx / ndist) * (18 + speed * 28) + vx * (420 + speed * 140)) + waveDrift;
+          const targetRy = nwake * ((ndy / ndist) * (16 + speed * 24) + vy * (380 + speed * 120)) + Math.cos(item.nx * 4.5 + t * 0.7) * 3;
+          item.rx += (targetRx - item.rx) * 0.1;
+          item.ry += (targetRy - item.ry) * 0.1;
+          item.el.style.translate = `${item.rx.toFixed(1)}px ${item.ry.toFixed(1)}px`;
+        }
+      }
       if (!reduceMotion) requestAnimationFrame(drawFrame);
     };
     requestAnimationFrame(drawFrame);
@@ -1049,11 +1073,11 @@
     } else if (key === 'thanks') {
       kicker = 'Gratitude & Credits';
       bodyHtml = trioHtml([
-        { badge: 'Family & Friends', tag: 'Credits', title: 'People', sub: 'Personal Notes' },
-        { badge: 'Korosu', tag: 'Typeface', title: 'Marvadesign', sub: 'Febrie Setiawan' },
-        { badge: 'Kenjiro', tag: 'Typeface', title: 'Indotype', sub: 'Creatifont Studios' }
+        { badge: 'Family & Cousins', tag: 'Credits', title: 'People', sub: 'Personal Notes' },
+        { badge: 'Kenjiro', tag: 'Typeface', title: 'Indotype', sub: 'Creatifont Studios' },
+        { badge: 'Logreto', tag: 'Typeface', title: 'Font Liner', sub: 'Ghina Luthfiarieska' }
       ]);
-      desc = 'Family, friends, teachers, mentors, and typeface creators credited across this portfolio.';
+      desc = 'Family, cousins, friends, teachers, and typeface creators credited across this portfolio.';
       ctaLabel = 'Open Thank You →';
     }
 

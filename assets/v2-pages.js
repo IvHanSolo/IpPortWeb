@@ -1,0 +1,560 @@
+/* Ivan Philips Portfolio V2 — Minimalist Pages & Two-Page Photobook */
+(() => {
+  const PAGE = document.body.dataset.v2Page || '';
+  const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  /* ---- Monochrome Theme Sync ---- */
+  function getTheme() {
+    try {
+      const s = localStorage.getItem('ipmode');
+      if (s === 'light' || s === 'dark') return s;
+    } catch (_) {}
+    return 'light';
+  }
+  function applyTheme(mode, save = false) {
+    const m = mode === 'dark' ? 'dark' : 'light';
+    document.documentElement.dataset.themeMode = m;
+    const mc = document.querySelector('meta[name="theme-color"]');
+    if (mc) mc.setAttribute('content', m === 'dark' ? '#070707' : '#f2f2ef');
+    const btn = document.getElementById('bwToggle');
+    if (btn) btn.textContent = m === 'dark' ? 'Paper: Black' : 'Paper: White';
+    if (save) {
+      try { localStorage.setItem('ipmode', m); } catch (_) {}
+    }
+  }
+  applyTheme(getTheme(), false);
+
+  /* ---- Shared Minimalist Top Header ---- */
+  const NAV_LINKS = [
+    ['desk', 'index.html', 'Desk'],
+    ['writing', 'writing.html', 'Written Works'],
+    ['photography', 'photography.html', 'Photobook'],
+    ['video', 'video.html', 'Videos'],
+    ['other', 'other-works.html', 'Work & Assignments'],
+    ['about', 'about.html', 'About'],
+    ['thanks', 'special-thanks.html', 'Thanks'],
+    ['archive', 'v1/index.html', 'Archive (V1)']
+  ];
+  const hdr = document.getElementById('v2Hdr');
+  if (hdr) {
+    hdr.innerHTML = `
+      <a class="v2-brand" href="index.html">IvanPhilips.com</a>
+      <nav class="v2-nav" aria-label="Primary">
+        ${NAV_LINKS.map(([k, h, lbl]) => `<a href="${h}"${PAGE === k ? ' aria-current="page"' : ''}>${lbl}</a>`).join('')}
+      </nav>
+      <button type="button" id="bwToggle" class="bw-pill"></button>`;
+    applyTheme(getTheme(), false);
+    document.getElementById('bwToggle').onclick = () => {
+      const cur = document.documentElement.dataset.themeMode === 'dark' ? 'dark' : 'light';
+      applyTheme(cur === 'dark' ? 'light' : 'dark', true);
+    };
+  }
+
+  /* ---- Shared Modal / Lightbox ---- */
+  const backdrop = document.createElement('div');
+  backdrop.className = 'v2-modal-backdrop';
+  backdrop.innerHTML = `<div class="v2-modal" role="dialog" aria-modal="true">
+    <div class="v2-modal-hdr">
+      <div><p class="v2-kicker" id="mKicker"></p><h2 id="mTitle"></h2></div>
+      <button type="button" class="v2-x" id="mClose" aria-label="Close">×</button>
+    </div>
+    <div id="mBody"></div>
+  </div>`;
+  document.body.appendChild(backdrop);
+
+  const mKicker = document.getElementById('mKicker');
+  const mTitle = document.getElementById('mTitle');
+  const mBody = document.getElementById('mBody');
+  const openModal = (kicker, title, html) => {
+    mKicker.textContent = kicker;
+    mTitle.textContent = title;
+    mBody.innerHTML = html;
+    backdrop.classList.add('open');
+  };
+  const closeModal = () => {
+    backdrop.classList.remove('open');
+    mBody.innerHTML = '';
+  };
+  document.getElementById('mClose').onclick = closeModal;
+  backdrop.onclick = e => { if (e.target === backdrop) closeModal(); };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+  /* ---- PDF.js Loader ---- */
+  const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+  let pdfPromise = null;
+  const loadPdfJs = () => pdfPromise || (pdfPromise = new Promise((ok, no) => {
+    if (window.pdfjsLib) return ok(window.pdfjsLib);
+    const s = document.createElement('script');
+    s.src = PDFJS + 'pdf.min.js';
+    s.onload = () => {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js';
+      ok(window.pdfjsLib);
+    };
+    s.onerror = no;
+    document.head.appendChild(s);
+  }));
+
+  function renderPdfThumbs() {
+    document.querySelectorAll('[data-pdf-thumb]').forEach(box => {
+      const url = box.dataset.pdfThumb;
+      if (!url || box.dataset.done) return;
+      box.dataset.done = '1';
+      loadPdfJs()
+        .then(lib => lib.getDocument(url).promise)
+        .then(doc => doc.getPage(1))
+        .then(pg => {
+          const v0 = pg.getViewport({ scale: 1 });
+          const vp = pg.getViewport({ scale: Math.min(2, 460 / v0.width) });
+          const c = document.createElement('canvas');
+          c.width = vp.width;
+          c.height = vp.height;
+          return pg.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise.then(() => {
+            if (!box.isConnected) return;
+            box.innerHTML = '';
+            box.appendChild(c);
+          });
+        })
+        .catch(() => {});
+    });
+  }
+
+  function openPdfModal(kicker, title, url, desc, watchUrl) {
+    openModal(
+      kicker,
+      title,
+      `${desc ? `<p style="margin:.2rem 0 .7rem;color:var(--mut);font-size:.94rem">${esc(desc)}</p>` : ''}
+      <div style="display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:.75rem">
+        ${url ? `<a class="v2-btn primary" href="${esc(url)}" download>Download PDF</a>` : ''}
+        ${watchUrl ? `<button type="button" class="v2-btn" id="watchLinked">Watch Film</button>` : ''}
+      </div>
+      <div class="v2-pdf-stage" id="pdfStage"><p style="color:var(--mut)">Loading PDF pages...</p></div>`
+    );
+    if (watchUrl) {
+      document.getElementById('watchLinked').onclick = () => openVideoModal('Film', title, watchUrl, desc);
+    }
+    if (!url) return;
+    const stage = document.getElementById('pdfStage');
+    loadPdfJs()
+      .then(lib => lib.getDocument(url).promise)
+      .then(async doc => {
+        if (!stage.isConnected) return;
+        stage.innerHTML = '';
+        const targetW = Math.min(stage.clientWidth || 620, 760);
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        for (let i = 1; i <= doc.numPages; i++) {
+          if (!stage.isConnected) return;
+          const pg = await doc.getPage(i);
+          const v0 = pg.getViewport({ scale: 1 });
+          const vp = pg.getViewport({ scale: (targetW / v0.width) * dpr });
+          const c = document.createElement('canvas');
+          c.width = vp.width;
+          c.height = vp.height;
+          stage.appendChild(c);
+          await pg.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+        }
+      })
+      .catch(() => {
+        if (stage.isConnected) stage.innerHTML = `<iframe src="${esc(url)}" style="width:100%;height:70vh;border:0"></iframe>`;
+      });
+  }
+
+  /* ---- Video Helpers ---- */
+  const ytId = u => (String(u || '').match(/(?:youtu\.be\/|v=|embed\/)([\w-]{11})/) || [])[1] || '';
+  const embedUrl = u => {
+    const y = ytId(u);
+    if (y) return `https://www.youtube.com/embed/${y}?autoplay=1&rel=0`;
+    const v = (String(u || '').match(/vimeo\.com\/(?:video\/)?(\d+)/) || [])[1];
+    return v ? `https://player.vimeo.com/video/${v}?autoplay=1` : u;
+  };
+  const thumbUrl = o => o.thumb || (o.embed && ytId(o.embed) ? `https://i.ytimg.com/vi/${ytId(o.embed)}/hqdefault.jpg` : '');
+
+  function openVideoModal(kicker, title, url, desc) {
+    openModal(
+      kicker,
+      title,
+      `<div class="v2-video-wrap" style="margin:.6rem 0 .8rem"><iframe src="${esc(embedUrl(url))}" title="${esc(title)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+      ${desc ? `<p style="margin:0;color:var(--mut);font-size:.94rem">${esc(desc)}</p>` : ''}`
+    );
+  }
+
+  /* ---- Google Font & Album Art Poster ---- */
+  const loadedFonts = new Set();
+  const loadGFont = f => {
+    if (!f || loadedFonts.has(f)) return;
+    loadedFonts.add(f);
+    const l = document.createElement('link');
+    l.rel = 'stylesheet';
+    l.href = 'https://fonts.googleapis.com/css2?family=' + encodeURIComponent(f).replace(/%20/g, '+') + '&display=swap';
+    document.head.appendChild(l);
+  };
+  function posterMarkup(o) {
+    loadGFont(o.font);
+    const tr = Array.isArray(o.tracks) ? o.tracks : [];
+    const half = tr.length > 12 ? 12 : Math.ceil(tr.length / 2);
+    const ol = (arr, start) => arr.length ? `<ol style="counter-reset:t ${start - 1}">${arr.map(t => `<li>${esc(t)}</li>`).join('')}</ol>` : '';
+    const pal = (o.palette || ['#111111', '#444444', '#888888', '#bbbbbb', '#e3e3de']).map(c => `<i style="background:${esc(c)}"></i>`).join('');
+    return `<article class="poster"><div class="pin">
+      <div class="pcv"><img src="${esc(o.src)}" alt="${esc(o.title)}"></div>
+      <div class="pbd"><div class="ptk">${ol(tr.slice(0, half), 1)}${ol(tr.slice(half), half + 1)}</div>
+        <div><div class="psw">${pal}</div>${o.date ? `<p class="prd"><b>Released:</b> ${esc(o.date)}</p>` : ''}</div>
+      </div>
+      <div class="pft">${o.artist ? `<p class="pa">${esc(o.artist)}</p>` : ''}<p class="pt"${o.font ? ` style="font-family:'${esc(o.font)}',Georgia,serif"` : ''}>${esc(o.title)}</p></div>
+      <span class="pwm">© Ivan Philips</span>
+    </div></article>`;
+  }
+
+  /* ---- Page Renderers ---- */
+  function renderWriting(data) {
+    const items = data.writing?.items || [];
+    const tags = [...new Set(items.flatMap(x => x.tags || []))];
+    const root = document.getElementById('v2Main');
+    root.innerHTML = `
+      <div class="v2-hero">
+        <h1>Written Works</h1>
+        <p>${esc(data.pages?.writing?.lede || 'Scripts, screenplays, and pieces powered by your existing archive.')}</p>
+        <div style="margin-top:1rem"><a class="v2-btn" href="https://substack.com/@ivanphilips" target="_blank" rel="noopener">Read on Substack ↗</a></div>
+      </div>
+      ${tags.length ? `<div class="v2-chips"><button type="button" class="v2-chip on" data-wf="">All</button>${tags.map(t => `<button type="button" class="v2-chip" data-wf="${esc(t)}">${esc(t)}</button>`).join('')}</div>` : ''}
+      <div class="v2-grid" id="wGrid">
+        ${items.map((it, idx) => `
+          <article class="v2-card" data-tags="${esc((it.tags || []).join('|'))}">
+            <div class="v2-thumb tall" ${it.pdf && !it.cover ? `data-pdf-thumb="${esc(it.pdf)}"` : ''}>
+              ${it.cover ? `<img src="${esc(it.cover)}" alt="${esc(it.title)}">` : '<span style="color:var(--mut);font-size:.85rem">PDF</span>'}
+            </div>
+            ${(it.tags || []).length ? `<div class="v2-tags">${it.tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>` : ''}
+            <h3>${esc(it.title)}</h3>
+            <p>${esc(it.desc || '')}</p>
+            <div class="v2-card-actions">
+              <button type="button" class="v2-btn primary" data-wread="${idx}">Read</button>
+              ${it.pdf ? `<a class="v2-btn" href="${esc(it.pdf)}" download>PDF</a>` : ''}
+            </div>
+          </article>`).join('')}
+      </div>`;
+
+    renderPdfThumbs();
+    root.querySelectorAll('[data-wf]').forEach(btn => {
+      btn.onclick = () => {
+        const f = btn.dataset.wf;
+        root.querySelectorAll('[data-wf]').forEach(b => b.classList.toggle('on', b === btn));
+        root.querySelectorAll('#wGrid .v2-card').forEach(c => {
+          c.hidden = Boolean(f && !c.dataset.tags.split('|').includes(f));
+        });
+      };
+    });
+    root.querySelectorAll('[data-wread]').forEach(btn => {
+      btn.onclick = () => {
+        const it = items[+btn.dataset.wread];
+        openPdfModal('Script', it.title, it.pdf, it.desc, it.watch);
+      };
+    });
+  }
+
+  function renderVideo(data) {
+    const folders = data.video?.folders || [];
+    const sr = data.video?.showreel;
+    const all = folders.flatMap(f => (f.items || []).map(x => ({ ...x, folder: f.title })));
+    const root = document.getElementById('v2Main');
+
+    const srHtml = sr && typeof sr === 'object' && sr.embed
+      ? `<section class="v2-showreel"><p class="v2-kicker" style="margin-bottom:.4rem">${esc(sr.title || 'Showreel')}</p><div class="v2-video-wrap"><iframe src="${esc(embedUrl(sr.embed).replace('autoplay=1', 'autoplay=0'))}" title="Showreel" allowfullscreen></iframe></div></section>`
+      : '';
+
+    root.innerHTML = `
+      <div class="v2-hero">
+        <h1>Videos</h1>
+        <p>${esc(data.pages?.video?.lede || 'Classwork ads, short films, and visual experiments.')}</p>
+      </div>
+      ${srHtml}
+      <div class="v2-chips"><button type="button" class="v2-chip on" data-vf="">All</button>${folders.map(f => `<button type="button" class="v2-chip" data-vf="${esc(f.title)}">${esc(f.title)}</button>`).join('')}</div>
+      <div class="v2-grid" id="vGrid">
+        ${all.map((v, idx) => {
+          const th = thumbUrl(v);
+          return `<article class="v2-card" data-folder="${esc(v.folder)}">
+            <button type="button" class="v2-thumb" data-vplay="${idx}" style="width:100%;padding:0" aria-label="Play ${esc(v.title)}">
+              ${th ? `<img src="${esc(th)}" alt="${esc(v.title)}" loading="lazy">` : ''}
+              <span class="v2-play" aria-hidden="true"></span>
+            </button>
+            <div class="v2-tags"><span>${esc(v.folder)}</span>${v.date ? `<span>${esc(String(v.date).slice(0, 4))}</span>` : ''}</div>
+            <h3>${esc(v.title)}</h3>
+            <p>${esc(v.desc || '')}</p>
+          </article>`;
+        }).join('')}
+      </div>`;
+
+    root.querySelectorAll('[data-vf]').forEach(btn => {
+      btn.onclick = () => {
+        const f = btn.dataset.vf;
+        root.querySelectorAll('[data-vf]').forEach(b => b.classList.toggle('on', b === btn));
+        root.querySelectorAll('#vGrid .v2-card').forEach(c => {
+          c.hidden = Boolean(f && c.dataset.folder !== f);
+        });
+      };
+    });
+    root.querySelectorAll('[data-vplay]').forEach(btn => {
+      btn.onclick = () => {
+        const v = all[+btn.dataset.vplay];
+        openVideoModal(v.folder, v.title, v.embed, v.desc);
+      };
+    });
+  }
+
+  function renderOther(data) {
+    const groups = data.other || [];
+    const qsFolder = new URLSearchParams(location.search).get('folder') || '';
+    const filters = ['All', 'WIP', 'Assignments', 'CSM', 'Album Art'];
+    const initial = filters.includes(qsFolder) ? qsFolder : 'All';
+
+    const flat = groups.flatMap(g => (g.items || []).map(it => ({ ...it, folder: g.title, status: g.status })));
+    const root = document.getElementById('v2Main');
+    root.innerHTML = `
+      <div class="v2-hero">
+        <h1>Work &amp; Assignments</h1>
+        <p>Academic assignments, CSM graphic novel studies, and album art posters.</p>
+      </div>
+      <div class="v2-chips">${filters.map(f => `<button type="button" class="v2-chip${f === initial ? ' on' : ''}" data-of="${esc(f)}">${esc(f)}</button>`).join('')}</div>
+      <div class="v2-grid" id="oGrid">
+        ${flat.map((it, idx) => {
+          const isPdf = /\.pdf$/i.test(it.src || '');
+          const isPoster = it.kind === 'album';
+          return `<article class="v2-card" data-folder="${esc(it.folder)}" data-status="${esc(it.status)}">
+            ${isPoster
+              ? `<button type="button" data-oopen="${idx}" style="width:100%;padding:0;margin-bottom:.75rem;cursor:zoom-in">${posterMarkup(it)}</button>`
+              : `<button type="button" class="v2-thumb${isPdf ? ' tall' : ''}" data-oopen="${idx}" style="width:100%;padding:0;cursor:zoom-in" ${isPdf && !it.cover ? `data-pdf-thumb="${esc(it.src)}"` : ''}>
+                  ${it.cover ? `<img src="${esc(it.cover)}" alt="${esc(it.title)}" loading="lazy">` : it.src && !isPdf ? `<img src="${esc(it.src)}" alt="${esc(it.title)}" loading="lazy">` : '<span style="color:var(--mut)">PDF</span>'}
+                </button>`}
+            <div class="v2-tags"><span>${esc(it.folder)}</span><span>${esc(it.status)}</span></div>
+            <h3>${esc(it.title)}</h3>
+            <p>${esc(it.desc || '')}</p>
+          </article>`;
+        }).join('')}
+      </div>`;
+
+    const applyFilter = f => {
+      root.querySelectorAll('#oGrid .v2-card').forEach(c => {
+        if (f === 'All') c.hidden = false;
+        else if (f === 'WIP') c.hidden = c.dataset.status !== 'WIP';
+        else c.hidden = c.dataset.folder !== f;
+      });
+    };
+    applyFilter(initial);
+    renderPdfThumbs();
+
+    root.querySelectorAll('[data-of]').forEach(btn => {
+      btn.onclick = () => {
+        root.querySelectorAll('[data-of]').forEach(b => b.classList.toggle('on', b === btn));
+        applyFilter(btn.dataset.of);
+      };
+    });
+    root.querySelectorAll('[data-oopen]').forEach(btn => {
+      btn.onclick = () => {
+        const it = flat[+btn.dataset.oopen];
+        if (/\.pdf$/i.test(it.src || '')) {
+          openPdfModal(it.folder, it.title, it.src, it.desc);
+        } else if (it.kind === 'album') {
+          openModal(it.folder, it.title, `<div style="max-width:440px;margin:.6rem auto 0">${posterMarkup(it)}</div><p style="margin:.7rem 0 0;color:var(--mut);font-size:.9rem">${esc(it.desc || '')}</p>`);
+        } else {
+          openModal(it.folder, it.title, `<img src="${esc(it.src)}" alt="${esc(it.title)}" style="width:100%;max-height:70dvh;object-fit:contain;border-radius:6px;margin:.5rem 0"><p style="margin:0;color:var(--mut);font-size:.92rem">${esc(it.desc || '')}</p>`);
+        }
+      };
+    });
+  }
+
+  function renderAbout(data) {
+    const a = data.about || {};
+    const body = data.pages?.about?.body || 'Communications Management & creative production.';
+    const root = document.getElementById('v2Main');
+
+    const renderEntry = e => `<div class="v2-cv-entry">
+      <b>${esc(e.role)}</b>
+      <span>${[e.org, e.when].filter(Boolean).map(esc).join(' · ')}</span>
+      ${e.note ? `<p style="margin:.3rem 0 0;font-size:.92rem;color:var(--mut)">${esc(e.note)}</p>` : ''}
+      ${(e.points || []).length ? `<ul>${e.points.map(p => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}
+    </div>`;
+
+    root.innerHTML = `
+      <div class="v2-hero">
+        <h1>Ivan Philips</h1>
+        <p>Creative and production-focused communications professional, bridging creative vision with execution.</p>
+      </div>
+      <div class="v2-about-grid">
+        <div>
+          <img class="v2-portrait" src="${esc(a.photo || 'images/profile.webp')}" alt="Ivan Philips">
+          <div class="v2-kv">
+            <a href="mailto:${esc(a.email || 'Ivan913.ip@gmail.com')}"><b>Email</b><span>${esc(a.email || 'Ivan913.ip@gmail.com')}</span></a>
+            <a href="tel:${esc(String(a.phone || '+91 93172 91752').replace(/[^+\d]/g, ''))}"><b>Phone</b><span>${esc(a.phone || '+91 93172 91752')}</span></a>
+            <a href="https://instagram.com/${esc(String(a.instagram || 'pp_fr_2').replace('@', ''))}" target="_blank" rel="noopener"><b>Instagram</b><span>@${esc(String(a.instagram || 'pp_fr_2').replace('@', ''))}</span></a>
+            <a href="https://substack.com/@ivanphilips" target="_blank" rel="noopener"><b>Substack</b><span>@ivanphilips ↗</span></a>
+            <a href="special-thanks.html"><b>Special Thanks</b><span>Credits ↗</span></a>
+          </div>
+        </div>
+        <div>
+          <h2 style="margin:0 0 .6rem;font:italic 400 1.7rem/1.15 var(--f-serif)">Profile</h2>
+          <p style="margin:0 0 1rem;font-size:1.02rem;line-height:1.65">${esc(body)}</p>
+          <div class="v2-cv-section">
+            <h2>Work Experience</h2>
+            ${(a.work || []).map(grp => `<p class="v2-kicker" style="margin:.9rem 0 .4rem">${esc(grp.title)}</p>${(grp.items || []).map(renderEntry).join('')}`).join('')}
+          </div>
+          <div class="v2-cv-section">
+            <h2>Education</h2>
+            ${(a.education || []).map(renderEntry).join('')}
+          </div>
+        </div>
+      </div>`;
+  }
+
+  /* ---- Dedicated V2 Two-Page Photobook (Both L and R pages hold photos) ---- */
+  function renderPhotobook(data) {
+    const albums = (data.photography?.leisure || [])
+      .map(al => {
+        const folder = al.folder || '';
+        const photos = (al.items || [])
+          .map(it => (typeof it === 'string' ? { src: it } : { ...it }))
+          .filter(it => it.src)
+          .map(it => ({
+            ...it,
+            src: /^(https?:|\/)/.test(it.src) ? it.src : folder + it.src,
+            title: it.title || it.src.split('/').pop().replace(/\.\w+$/, '').replace(/[-_]+/g, ' ')
+          }));
+        return { ...al, photos };
+      })
+      .filter(al => al.photos.length > 0);
+
+    let alIdx = 0;
+    let spreadIdx = 0;
+    const root = document.getElementById('v2Main');
+
+    const getSpreads = al => {
+      const out = [];
+      for (let i = 0; i < al.photos.length; i += 3) {
+        out.push({ lead: al.photos[i], right: al.photos.slice(i + 1, i + 3) });
+      }
+      return out;
+    };
+
+    const draw = () => {
+      const al = albums[alIdx];
+      if (!al) {
+        root.innerHTML = '<p style="color:var(--mut)">No albums found.</p>';
+        return;
+      }
+      const spreads = getSpreads(al);
+      if (spreadIdx >= spreads.length) spreadIdx = 0;
+      const cur = spreads[spreadIdx];
+      const lead = cur.lead;
+      const ex = Object.assign({ location: lead.location }, lead.exif || {});
+      const exifStr = ['camera', 'lens', 'aperture', 'shutter', 'iso', 'focal', 'date', 'location']
+        .filter(k => ex[k])
+        .map(k => `<span>${esc(ex[k])}</span>`)
+        .join('');
+
+      root.innerHTML = `
+        <div class="pb-bar">
+          <div>
+            <h1 style="margin:0;font:italic 400 clamp(1.6rem,3vw,2.4rem)/1.05 var(--f-serif)">Photobook — ${esc(al.title)}</h1>
+            <p style="margin:.15rem 0 0;color:var(--mut);font-size:.92rem">${esc(al.desc || '')}</p>
+          </div>
+          <div class="pb-albums" role="tablist" aria-label="Albums">
+            ${albums.map((a, i) => `<button type="button" class="v2-chip${i === alIdx ? ' on' : ''}" data-al="${i}">${esc(a.title)} (${a.photos.length})</button>`).join('')}
+          </div>
+        </div>
+        <div class="pb-spread" aria-live="polite">
+          <section class="pb-page" aria-label="Left spread page">
+            <img class="pb-lead-photo" src="${esc(lead.src)}" alt="${esc(lead.title)}" data-zoom="0">
+            <div class="pb-meta">
+              <h2>${esc(lead.title)}</h2>
+              ${lead.desc ? `<p>${esc(lead.desc)}</p>` : ''}
+              ${exifStr ? `<div class="pb-exif">${exifStr}</div>` : ''}
+            </div>
+          </section>
+          <div class="pb-spine" aria-hidden="true"></div>
+          <section class="pb-page" aria-label="Right spread page">
+            <div class="pb-pair-grid">
+              ${cur.right.length
+                ? cur.right.map((p, k) => `
+                  <button type="button" class="pb-shot-btn" data-zoom="${k + 1}">
+                    <img src="${esc(p.src)}" alt="${esc(p.title)}" loading="lazy">
+                    <b>${esc(p.title)}</b>
+                    ${p.desc ? `<span>${esc(p.desc)}</span>` : ''}
+                  </button>`).join('')
+                : `<div style="display:grid;place-items:center;text-align:center;color:var(--mut);padding:2rem">
+                    <p style="margin:0;font:italic 400 1.2rem var(--f-serif)">End of ${esc(al.title)}</p>
+                  </div>`}
+            </div>
+            <div class="pb-pager">
+              <button type="button" class="v2-btn" id="prevSpread"${spreadIdx === 0 ? ' disabled style="opacity:.4;pointer-events:none"' : ''}>← Previous</button>
+              <span style="color:var(--mut)">Spread ${spreadIdx + 1} / ${spreads.length}</span>
+              <button type="button" class="v2-btn" id="nextSpread"${spreadIdx >= spreads.length - 1 ? ' disabled style="opacity:.4;pointer-events:none"' : ''}>Next →</button>
+            </div>
+          </section>
+        </div>`;
+
+      root.querySelectorAll('[data-al]').forEach(b => {
+        b.onclick = () => {
+          alIdx = +b.dataset.al;
+          spreadIdx = 0;
+          draw();
+        };
+      });
+      document.getElementById('prevSpread').onclick = () => { if (spreadIdx > 0) { spreadIdx--; draw(); } };
+      document.getElementById('nextSpread').onclick = () => { if (spreadIdx < spreads.length - 1) { spreadIdx++; draw(); } };
+      const spreadPhotos = [lead, ...cur.right];
+      root.querySelectorAll('[data-zoom]').forEach(el => {
+        el.onclick = () => {
+          const p = spreadPhotos[+el.dataset.zoom];
+          if (!p) return;
+          openModal(al.title, p.title, `<img src="${esc(p.src)}" alt="${esc(p.title)}" style="width:100%;max-height:70dvh;object-fit:contain;border-radius:6px;margin:.5rem 0">${p.desc ? `<p style="margin:0;color:var(--mut);font-size:.94rem">${esc(p.desc)}</p>` : ''}`);
+        };
+      });
+    };
+    draw();
+  }
+
+  function renderThanks(data) {
+    const items = data.thanks || [];
+    const groups = [];
+    let cur = { title: 'Special Thanks', rows: [] };
+    items.forEach(it => {
+      if (it.h) {
+        if (cur.rows.length) groups.push(cur);
+        cur = { title: it.h, rows: [] };
+      } else if (it.n) {
+        cur.rows.push(it);
+      }
+    });
+    if (cur.rows.length) groups.push(cur);
+
+    const root = document.getElementById('v2Main');
+    root.innerHTML = `
+      <div class="v2-hero">
+        <h1>Special Thanks</h1>
+        <p>Family, friends, collaborators, and teachers who made every step possible.</p>
+      </div>
+      ${groups.map(grp => `
+        <section class="v2-cv-section">
+          <h2>${esc(grp.title)}</h2>
+          <div class="v2-grid">
+            ${grp.rows.map(r => `<article class="v2-card">
+              <h3>${esc(r.n)}</h3>
+              ${r.r ? `<p>${esc(r.r)}</p>` : ''}
+            </article>`).join('')}
+          </div>
+        </section>`).join('')}`;
+  }
+
+  /* ---- Boot ---- */
+  if (!PAGE || PAGE === 'desk') return;
+  fetch('content.json')
+    .then(r => r.json())
+    .then(data => {
+      if (PAGE === 'writing') renderWriting(data);
+      else if (PAGE === 'video') renderVideo(data);
+      else if (PAGE === 'other') renderOther(data);
+      else if (PAGE === 'about') renderAbout(data);
+      else if (PAGE === 'photography') renderPhotobook(data);
+      else if (PAGE === 'thanks') renderThanks(data);
+    })
+    .catch(() => {
+      const root = document.getElementById('v2Main');
+      if (root) root.innerHTML = '<p style="color:var(--mut)">Could not load content.json. Open via an HTTP server or GitHub Pages.</p>';
+    });
+})();

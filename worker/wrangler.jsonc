@@ -1,0 +1,24 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ipportweb-api",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-23",
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "vars": {
+    "OWNER_EMAIL": "ivan913.ip@gmail.com",
+    "ALLOWED_ORIGINS": "https://ivanphilips.com,https://www.ivanphilips.com,https://ivhansolo.github.io"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "ipportweb-notes",
+      "database_id": "REPLACE_WITH_D1_DATABASE_ID"
+    }
+  ]
+}

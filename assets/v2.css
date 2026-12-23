@@ -289,21 +289,21 @@ html[data-theme-mode="dark"] .desk-item:focus-visible{
   .bg-note{max-width:110px;font-size:.7rem}
 }
 @media(max-width:680px){
-  .desk-item[data-key="reel"]{left:3%!important;top:3%!important;width:58px!important;height:52px!important}
-  .desk-item[data-key="clapboard"]{left:21%!important;top:7%!important;width:60px!important;height:54px!important}
+  .desk-item[data-key="reel"]{left:3%!important;top:2.5%!important;width:58px!important;height:52px!important}
+  .desk-item[data-key="clapboard"]{left:20.5%!important;top:7%!important;width:60px!important;height:54px!important}
   .desk-item[data-key="notes"]{left:3%!important;top:19.5%!important;width:54px!important;height:54px!important}
   .desk-item[data-key="comic"]{left:3%!important;top:31%!important;width:62px!important;height:52px!important}
-  .desk-item[data-key="photo"]{right:21%!important;top:7%!important;width:62px!important;height:54px!important}
-  .desk-item[data-key="idcard"]{right:3%!important;top:3%!important;width:62px!important;height:52px!important}
+  .desk-item[data-key="photo"]{right:20.5%!important;top:7%!important;width:62px!important;height:54px!important}
+  .desk-item[data-key="idcard"]{right:3%!important;top:2.5%!important;width:62px!important;height:52px!important}
   .desk-item[data-key="diary"]{right:3%!important;top:19.5%!important;width:60px!important;height:52px!important}
   .desk-item[data-key="headphones"]{right:3%!important;top:31%!important;width:58px!important;height:54px!important}
-  .desk-item[data-key="pencil"]{left:9%!important;bottom:25%!important;width:32px!important;height:84px!important}
-  .desk-item[data-key="paint"]{left:19%!important;bottom:11%!important;width:36px!important;height:90px!important}
-  .desk-item[data-key="pen"]{left:31%!important;bottom:3%!important;width:38px!important;height:88px!important}
-  .desk-item[data-key="vinyl"]{left:41%!important;bottom:14.5%!important;width:62px!important;height:54px!important}
-  .desk-item[data-key="folder"]{right:23%!important;bottom:3%!important;width:62px!important;height:52px!important}
-  .desk-item[data-key="safe"]{right:3%!important;bottom:3.5%!important;width:60px!important;height:56px!important}
-  .desk-item[data-key="thanks"]{right:22%!important;bottom:16%!important;width:62px!important;height:50px!important}
+  .desk-item[data-key="pencil"]{left:7%!important;bottom:25%!important;width:32px!important;height:80px!important}
+  .desk-item[data-key="vinyl"]{left:39%!important;bottom:24%!important;width:62px!important;height:54px!important}
+  .desk-item[data-key="thanks"]{right:6%!important;bottom:25%!important;width:62px!important;height:50px!important}
+  .desk-item[data-key="paint"]{left:8%!important;bottom:4%!important;width:34px!important;height:84px!important}
+  .desk-item[data-key="pen"]{left:30%!important;bottom:3%!important;width:34px!important;height:82px!important}
+  .desk-item[data-key="folder"]{right:23%!important;bottom:3%!important;width:58px!important;height:50px!important}
+  .desk-item[data-key="safe"]{right:3%!important;bottom:3.5%!important;width:56px!important;height:52px!important}
 }
 
 /* ============ Minimalist Inner V2 Pages ============ */

@@ -223,7 +223,7 @@
         ${items.map((it, idx) => `
           <article class="v2-card" data-tags="${esc((it.tags || []).join('|'))}">
             <div class="v2-thumb tall" ${it.pdf && !it.cover ? `data-pdf-thumb="${esc(it.pdf)}"` : ''}>
-              ${it.cover ? `<img src="${esc(it.cover)}" alt="${esc(it.title)}">` : '<span style="color:var(--mut);font-size:.85rem">PDF</span>'}
+              ${it.cover ? `<img src="${esc(it.cover)}" alt="${esc(it.title)}">` : `<div style="padding:1rem;text-align:center"><b style="display:block;font:400 1.25rem/1.15 var(--f-display);margin-bottom:.35rem">${esc(it.title)}</b><span style="color:var(--mut);font:400 .78rem/1 var(--f-sub);letter-spacing:.12em;text-transform:uppercase">PDF Script</span></div>`}
             </div>
             ${(it.tags || []).length ? `<div class="v2-tags">${it.tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>` : ''}
             <h3>${esc(it.title)}</h3>

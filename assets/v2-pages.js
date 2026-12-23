@@ -100,7 +100,7 @@
       if (!url || box.dataset.done) return;
       box.dataset.done = '1';
       loadPdfJs()
-        .then(lib => lib.getDocument(url).promise)
+        .then(lib => lib.getDocument({ url, disableRange: true, disableStream: true }).promise)
         .then(doc => doc.getPage(1))
         .then(pg => {
           const v0 = pg.getViewport({ scale: 1 });
@@ -135,7 +135,7 @@
     if (!url) return;
     const stage = document.getElementById('pdfStage');
     loadPdfJs()
-      .then(lib => lib.getDocument(url).promise)
+      .then(lib => lib.getDocument({ url, disableRange: true, disableStream: true }).promise)
       .then(async doc => {
         if (!stage.isConnected) return;
         stage.innerHTML = '';
@@ -550,7 +550,7 @@
       ${groups.map(grp => `
         <section class="v2-cv-section">
           <h2>${esc(grp.title)}</h2>
-          <div class="v2-grid">
+          <div class="v2-grid" style="align-items:start">
             ${grp.rows.map(r => `<article class="v2-card">
               <h3>${esc(r.n)}</h3>
               ${r.r ? `<p>${esc(r.r)}</p>` : ''}

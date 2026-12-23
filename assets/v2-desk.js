@@ -5,7 +5,7 @@
 
   const ITEMS = {
     reel:      { label: 'Videos',        hint: 'click to open',      href: 'video.html' },
-    clapboard: { label: 'Films',         hint: 'coming soon',        status: 'soon', desc: 'A dedicated showcase for upcoming film projects is on the way.' },
+    clapboard: { label: 'Films',         hint: 'samsara (2023)',     href: 'video.html?play=Samsara' },
     notes:     { label: 'Notes',         hint: 'read & leave notes', status: 'notes' },
     photo:     { label: 'Album',         hint: 'open album preview', status: 'album', href: 'photography.html' },
     idcard:    { label: 'About Me',      hint: 'click to open',      href: 'about.html' },

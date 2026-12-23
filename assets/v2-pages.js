@@ -168,13 +168,17 @@
   };
   const thumbUrl = o => o.thumb || (o.embed && ytId(o.embed) ? `https://i.ytimg.com/vi/${ytId(o.embed)}/hqdefault.jpg` : '');
 
-  function openVideoModal(kicker, title, url, desc) {
+  function openVideoModal(kicker, title, url, desc, scriptItem) {
     openModal(
       kicker,
       title,
       `<div class="v2-video-wrap" style="margin:.6rem 0 .8rem"><iframe src="${esc(embedUrl(url))}" title="${esc(title)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
-      ${desc ? `<p style="margin:0;color:var(--mut);font-size:.94rem">${esc(desc)}</p>` : ''}`
+      ${desc ? `<p style="margin:0 0 .7rem;color:var(--mut);font-size:.94rem">${esc(desc)}</p>` : ''}
+      ${scriptItem?.pdf ? `<div style="display:flex;gap:.5rem"><button type="button" class="v2-btn" id="readLinkedScript">Read Script (PDF)</button></div>` : ''}`
     );
+    if (scriptItem?.pdf) {
+      document.getElementById('readLinkedScript').onclick = () => openPdfModal('Script', scriptItem.title, scriptItem.pdf, scriptItem.desc, scriptItem.watch);
+    }
   }
 
   /* ---- Google Font & Album Art Poster ---- */
@@ -251,8 +255,14 @@
 
   function renderVideo(data) {
     const folders = data.video?.folders || [];
+    const scripts = data.writing?.items || [];
+    const findScript = title => scripts.find(s => s.title && s.title.toLowerCase() === String(title || '').toLowerCase());
     const sr = data.video?.showreel;
     const all = folders.flatMap(f => (f.items || []).map(x => ({ ...x, folder: f.title })));
+    const qs = new URLSearchParams(location.search);
+    const playParam = qs.get('play') || '';
+    const match = playParam ? all.find(v => v.title.toLowerCase() === playParam.toLowerCase()) : null;
+    const initialFolder = qs.get('folder') || (match ? match.folder : '');
     const root = document.getElementById('v2Main');
 
     const srHtml = sr && typeof sr === 'object' && sr.embed
@@ -265,7 +275,7 @@
         <p>${esc(data.pages?.video?.lede || 'Classwork ads, short films, and visual experiments.')}</p>
       </div>
       ${srHtml}
-      <div class="v2-chips"><button type="button" class="v2-chip on" data-vf="">All</button>${folders.map(f => `<button type="button" class="v2-chip" data-vf="${esc(f.title)}">${esc(f.title)}</button>`).join('')}</div>
+      <div class="v2-chips"><button type="button" class="v2-chip${!initialFolder ? ' on' : ''}" data-vf="">All</button>${folders.map(f => `<button type="button" class="v2-chip${f.title === initialFolder ? ' on' : ''}" data-vf="${esc(f.title)}">${esc(f.title)}</button>`).join('')}</div>
       <div class="v2-grid" id="vGrid">
         ${all.map((v, idx) => {
           const th = thumbUrl(v);
@@ -281,21 +291,29 @@
         }).join('')}
       </div>`;
 
+    const applyFilter = f => {
+      root.querySelectorAll('#vGrid .v2-card').forEach(c => {
+        c.hidden = Boolean(f && c.dataset.folder !== f);
+      });
+    };
+    applyFilter(initialFolder);
+
     root.querySelectorAll('[data-vf]').forEach(btn => {
       btn.onclick = () => {
         const f = btn.dataset.vf;
         root.querySelectorAll('[data-vf]').forEach(b => b.classList.toggle('on', b === btn));
-        root.querySelectorAll('#vGrid .v2-card').forEach(c => {
-          c.hidden = Boolean(f && c.dataset.folder !== f);
-        });
+        applyFilter(f);
       };
     });
     root.querySelectorAll('[data-vplay]').forEach(btn => {
       btn.onclick = () => {
         const v = all[+btn.dataset.vplay];
-        openVideoModal(v.folder, v.title, v.embed, v.desc);
+        openVideoModal(v.folder, v.title, v.embed, v.desc, findScript(v.title));
       };
     });
+    if (match) {
+      openVideoModal(match.folder, match.title, match.embed, match.desc, findScript(match.title));
+    }
   }
 
   function renderOther(data) {

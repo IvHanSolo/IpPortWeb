@@ -591,61 +591,11 @@
       }
     });
 
-    // Index cousin photography from content.json
-    const photoPool = [];
-    (data.photography?.leisure || []).forEach(al => {
-      const folder = al.folder || '';
-      (al.items || []).forEach(it => {
-        const obj = typeof it === 'string' ? { src: it } : it;
-        if (!obj || !obj.src) return;
-        const src = /^(https?:|\/)/.test(obj.src) ? obj.src : folder + obj.src;
-        photoPool.push({
-          src,
-          title: obj.title || src.split('/').pop().replace(/\.\w+$/, '').replace(/[-_]+/g, ' '),
-          album: al.title || 'Portfolio',
-          desc: obj.desc || obj.caption || ''
-        });
-      });
-    });
-
-    const photosForPerson = name => {
-      const key = name.trim().toLowerCase();
-      if (key.length < 3) return [];
-      const rx = new RegExp(`\\b${key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i');
-      return photoPool.filter(p => rx.test(p.src) || rx.test(p.title));
-    };
-
-    const linkedPhotos = [];
-    const renderCousinHeading = rawName => {
-      const parts = String(rawName).split(/(,\s*)/);
-      let hasAnyPhoto = false;
-      const html = parts.map(part => {
-        if (/^,\s*$/.test(part)) return part;
-        const matches = photosForPerson(part);
-        if (!matches.length) return esc(part);
-        hasAnyPhoto = true;
-        const lead = matches[0];
-        const linkIdx = linkedPhotos.length;
-        linkedPhotos.push({ name: part.trim(), photos: matches });
-        return `<span class="thanks-name-wrap">
-          <button type="button" class="thanks-photo-link" data-cphoto="${linkIdx}" aria-label="View photo of ${esc(part.trim())}">${esc(part)} <span aria-hidden="true" style="font-size:.8em">↗</span></button>
-          <span class="thanks-hover-pop" role="tooltip">
-            <img src="${esc(lead.src)}" alt="${esc(lead.title)}">
-            <small>${esc(lead.title)}${matches.length > 1 ? ` (+${matches.length - 1})` : ''}</small>
-          </span>
-        </span>`;
-      }).join('');
-      return { html, hasAnyPhoto };
-    };
-
-    const renderCards = (rows, allowPhotoLinks) => `<div class="v2-grid" style="align-items:start">
-      ${rows.map(r => {
-        const linked = allowPhotoLinks ? renderCousinHeading(r.n) : { html: esc(r.n), hasAnyPhoto: false };
-        return `<article class="v2-card${linked.hasAnyPhoto ? ' has-photo' : ''}">
-          <h3>${linked.html}</h3>
-          ${r.r ? `<p>${esc(r.r)}</p>` : ''}
-        </article>`;
-      }).join('')}
+    const renderCards = rows => `<div class="v2-grid" style="align-items:start">
+      ${rows.map(r => `<article class="v2-card">
+        <h3>${esc(r.n)}</h3>
+        ${r.r ? `<p>${esc(r.r)}</p>` : ''}
+      </article>`).join('')}
     </div>`;
 
     const root = document.getElementById('v2Main');
@@ -657,10 +607,10 @@
       ${groups.map(grp => `
         <section class="v2-cv-section">
           <h2>${esc(grp.title)}</h2>
-          ${grp.rows.length ? renderCards(grp.rows, false) : ''}
+          ${grp.rows.length ? renderCards(grp.rows) : ''}
           ${grp.subs.map(sub => `
             <h3 class="thanks-subhead">${esc(sub.title)}</h3>
-            ${renderCards(sub.rows, true)}
+            ${renderCards(sub.rows)}
           `).join('')}
         </section>`).join('')}
       <section class="v2-cv-section">
@@ -675,19 +625,6 @@
         const t = TYPEFACE_ARCHIVE[+btn.dataset.tpref];
         if (!t || !t.src) return;
         openModal('Typeface Specimen', `${t.name} — ${t.creator}`, `<img src="${esc(t.src)}" alt="${esc(t.name)}" style="width:100%;max-height:74dvh;object-fit:contain;border-radius:6px;margin:.5rem 0"><p style="margin:0;color:var(--mut);font-size:.9rem">${esc(t.style)}</p>`);
-      };
-    });
-
-    root.querySelectorAll('[data-cphoto]').forEach(btn => {
-      btn.onclick = () => {
-        const entry = linkedPhotos[+btn.dataset.cphoto];
-        if (!entry || !entry.photos.length) return;
-        const picsHtml = entry.photos.map(p => `
-          <div style="margin:.6rem 0">
-            <img src="${esc(p.src)}" alt="${esc(p.title)}" style="width:100%;max-height:60dvh;object-fit:contain;border-radius:6px">
-            <p style="margin:.3rem 0 0;font-size:.88rem;color:var(--mut)"><b>${esc(p.title)}</b> (${esc(p.album)})${p.desc ? ` — ${esc(p.desc)}` : ''}</p>
-          </div>`).join('');
-        openModal('Cousins Gallery', entry.name, `${picsHtml}<div style="display:flex;justify-content:flex-end;margin-top:.75rem"><a href="photography.html" class="v2-btn primary">Open Image Portfolio →</a></div>`);
       };
     });
   }

@@ -54,19 +54,19 @@
         </svg>
       </button>
 
-      <!-- 2. Flipped Clapboard (Top-Left-Center) -> Films -->
+      <!-- 2. Clapboard (Top-Left-Center, right-side up) -> Films -->
       <button type="button" class="desk-item" data-key="clapboard" aria-label="Films (Clapboard)"
-        style="left:20.5%; top:3%; width:clamp(70px,12vw,158px); height:clamp(60px,17dvh,138px); transform:rotate(6deg); --hx:0px; --hy:7px; --hr:2deg; --fx:-2px; --fy:-5px; --f0:1deg; --f1:-1.5deg; --fdur:6.1s; --fdel:-2.1s;">
+        style="left:20.5%; top:3%; width:clamp(70px,12vw,158px); height:clamp(60px,17dvh,138px); transform:rotate(-6deg); --hx:0px; --hy:7px; --hr:-2deg; --fx:-2px; --fy:-5px; --f0:1deg; --f1:-1.5deg; --fdur:6.1s; --fdel:-2.1s;">
         <svg viewBox="0 0 160 140" fill="none">
-          <rect x="20" y="10" width="120" height="86" rx="5" class="obj-fill obj-ink" stroke-width="2.8"/>
-          <line x1="34" y1="42" x2="92" y2="42" class="obj-ink" stroke-width="2" stroke-linecap="round"/>
-          <line x1="34" y1="60" x2="112" y2="60" class="obj-ink" stroke-width="2" stroke-linecap="round"/>
-          <line x1="34" y1="78" x2="124" y2="78" class="obj-ink" stroke-width="2" stroke-linecap="round"/>
           <g class="clapper-arm">
-            <rect x="20" y="96" width="120" height="18" rx="2" class="obj-fill-alt obj-ink" stroke-width="2.6"/>
-            <path d="M28 96 L36 114 M52 96 L60 114 M76 96 L84 114 M100 96 L108 114 M124 96 L132 114" class="obj-ink" stroke-width="3.2"/>
+            <rect x="20" y="26" width="120" height="18" rx="2" class="obj-fill-alt obj-ink" stroke-width="2.6"/>
+            <path d="M28 44 L36 26 M52 44 L60 26 M76 44 L84 26 M100 44 L108 26 M124 44 L132 26" class="obj-ink" stroke-width="3.2"/>
           </g>
-          <circle cx="28" cy="97" r="3.5" class="obj-ink-fill"/>
+          <rect x="20" y="44" width="120" height="86" rx="5" class="obj-fill obj-ink" stroke-width="2.8"/>
+          <line x1="34" y1="68" x2="124" y2="68" class="obj-ink" stroke-width="2" stroke-linecap="round"/>
+          <line x1="34" y1="88" x2="112" y2="88" class="obj-ink" stroke-width="2" stroke-linecap="round"/>
+          <line x1="34" y1="108" x2="92" y2="108" class="obj-ink" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="28" cy="43" r="3.5" class="obj-ink-fill"/>
         </svg>
       </button>
 
@@ -289,16 +289,18 @@
 
       <!-- BOTTOM-LEFT QUADRANT -->
 
-      <!-- 12. Pencil (Bottom-Left corner) -> WIP -->
+      <!-- 12. Pencil (Bottom-Left corner, flipped horizontally) -> WIP -->
       <button type="button" class="desk-item" data-key="pencil" aria-label="WIP (Pencil with scribble)"
-        style="left:4%; bottom:4.5%; width:clamp(38px,5vw,66px); height:clamp(86px,19.5dvh,156px); transform:rotate(42deg); --hx:5px; --hy:-5px; --hr:38deg; --fx:2px; --fy:-5px; --f0:-1deg; --f1:1.5deg; --fdur:5.1s; --fdel:-1.5s;">
+        style="left:4%; bottom:4.5%; width:clamp(38px,5vw,66px); height:clamp(86px,19.5dvh,156px); transform:rotate(-42deg); --hx:-5px; --hy:-5px; --hr:-38deg; --fx:-2px; --fy:-5px; --f0:1deg; --f1:-1.5deg; --fdur:5.1s; --fdel:-1.5s;">
         <svg viewBox="0 0 80 185" fill="none">
-          <path class="scribble-line obj-ink" d="M39 18 C20 10, 8 24, 23 30 C36 35, 11 43, 17 55 C23 64, 7 69, 14 78" stroke-width="2.1" stroke-linecap="round" fill="none"/>
-          <path d="M40 18 L51 44 L51 168 C51 174 46 178 40 178 C34 178 29 174 29 168 L29 44 Z" class="obj-fill obj-ink" stroke-width="2.6" stroke-linejoin="round"/>
-          <path d="M33 30 L47 30" class="obj-ink" stroke-width="2"/>
-          <path d="M40 18 L43.5 26 L36.5 26 Z" class="obj-ink-fill"/>
-          <line x1="36" y1="44" x2="36" y2="162" class="obj-ink" stroke-width="1.6"/>
-          <line x1="44" y1="44" x2="44" y2="162" class="obj-ink" stroke-width="1.6"/>
+          <g transform="translate(80 0) scale(-1 1)">
+            <path class="scribble-line obj-ink" d="M39 18 C20 10, 8 24, 23 30 C36 35, 11 43, 17 55 C23 64, 7 69, 14 78" stroke-width="2.1" stroke-linecap="round" fill="none"/>
+            <path d="M40 18 L51 44 L51 168 C51 174 46 178 40 178 C34 178 29 174 29 168 L29 44 Z" class="obj-fill obj-ink" stroke-width="2.6" stroke-linejoin="round"/>
+            <path d="M33 30 L47 30" class="obj-ink" stroke-width="2"/>
+            <path d="M40 18 L43.5 26 L36.5 26 Z" class="obj-ink-fill"/>
+            <line x1="36" y1="44" x2="36" y2="162" class="obj-ink" stroke-width="1.6"/>
+            <line x1="44" y1="44" x2="44" y2="162" class="obj-ink" stroke-width="1.6"/>
+          </g>
         </svg>
       </button>
 
@@ -318,20 +320,20 @@
         </svg>
       </button>
 
-      <!-- 14. Pen (Bottom-Left-Center) -> Written Works -->
+      <!-- 14. Pen (Bottom-Left-Center, flipped vertically with readable words) -> Written Works -->
       <button type="button" class="desk-item" data-key="pen" aria-label="Written Works (Fountain pen with words)"
         style="left:33.5%; bottom:3.5%; width:clamp(46px,5.8vw,76px); height:clamp(88px,20dvh,160px); transform:rotate(18deg); --hx:5px; --hy:-6px; --hr:14deg; --fx:2px; --fy:-5px; --f0:-1.2deg; --f1:1deg; --fdur:5.5s; --fdel:-2.4s;">
         <svg viewBox="0 0 115 215" fill="none">
-          <path class="pen-trail obj-ink" d="M38 42 C50 34, 66 28, 92 22" stroke-width="1.7" stroke-linecap="round" fill="none"/>
-          <text x="48" y="28" class="pen-word pen-word-1 obj-ink-fill">stories</text>
-          <text x="64" y="14" class="pen-word pen-word-2 obj-ink-fill">scripts</text>
-          <text x="80" y="0"  class="pen-word pen-word-3 obj-ink-fill">essays</text>
-          <path d="M38 42 L48 66 L44 80 L32 80 L28 66 Z" class="obj-fill-alt obj-ink" stroke-width="2.5" stroke-linejoin="round"/>
-          <path d="M38 42 L43 54 L38 52 L33 54 Z" class="obj-ink-fill"/>
-          <line x1="38" y1="52" x2="38" y2="63" class="obj-ink" stroke-width="1.8"/>
-          <circle cx="38" cy="65" r="2.5" class="obj-ink-fill"/>
-          <path d="M30 80 L46 80 L47 202 C47 208 29 208 29 202 Z" class="obj-fill obj-ink" stroke-width="2.6" stroke-linejoin="round"/>
-          <line x1="29.5" y1="100" x2="46.5" y2="100" class="obj-ink" stroke-width="2.2"/>
+          <path class="pen-trail obj-ink" d="M38 173 C50 181, 66 187, 92 193" stroke-width="1.7" stroke-linecap="round" fill="none"/>
+          <text x="48" y="185" class="pen-word pen-word-1 obj-ink-fill">stories</text>
+          <text x="64" y="199" class="pen-word pen-word-2 obj-ink-fill">scripts</text>
+          <text x="80" y="212" class="pen-word pen-word-3 obj-ink-fill">essays</text>
+          <path d="M38 173 L48 149 L44 135 L32 135 L28 149 Z" class="obj-fill-alt obj-ink" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M38 173 L43 161 L38 163 L33 161 Z" class="obj-ink-fill"/>
+          <line x1="38" y1="163" x2="38" y2="152" class="obj-ink" stroke-width="1.8"/>
+          <circle cx="38" cy="150" r="2.5" class="obj-ink-fill"/>
+          <path d="M30 135 L46 135 L47 13 C47 7 29 7 29 13 Z" class="obj-fill obj-ink" stroke-width="2.6" stroke-linejoin="round"/>
+          <line x1="29.5" y1="115" x2="46.5" y2="115" class="obj-ink" stroke-width="2.2"/>
         </svg>
       </button>
 

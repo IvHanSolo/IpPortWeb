@@ -188,9 +188,9 @@ function applyTheme(mode, save = false) {
   applyTheme(themeMode, false);
 
   const v2Back = document.createElement('a');
-  v2Back.href = '../index.html';
+  v2Back.href = '../archive.html';
   v2Back.className = 'theme-toggle v2-back';
-  v2Back.textContent = '← V2 Desk';
+  v2Back.textContent = '← Archive Vault';
   document.body.appendChild(v2Back);
 
   const shEl = $('#sheet');

@@ -563,9 +563,6 @@
 
     const draw = () => {
       root.innerHTML = `
-        <div style="margin-bottom:1.25rem">
-          <button type="button" id="archBack" class="v2-btn">← Back</button>
-        </div>
         <div class="v2-hero">
           <h1>Archive Vault</h1>
           <p>Choose which version of the portfolio to open, then redirect directly to it.</p>
@@ -578,20 +575,23 @@
           <h3>${esc(selected.label)}</h3>
           <p>${esc(selected.desc)}</p>
           <div class="v2-card-actions" style="justify-content:space-between;flex-wrap:wrap;margin-top:.5rem">
-            <button type="button" id="archBackCard" class="v2-btn">← Back</button>
+            <button type="button" id="archBack" class="v2-btn">← Back</button>
             <button type="button" id="archGo" class="v2-btn primary">Go to ${esc(selected.label)} →</button>
           </div>
         </article>`;
 
-      const goBack = () => {
-        if (document.referrer && new URL(document.referrer).origin === location.origin && history.length > 1) {
-          history.back();
-        } else {
-          location.href = 'index.html';
-        }
+      document.getElementById('archBack').onclick = () => {
+        try {
+          if (document.referrer) {
+            const ref = new URL(document.referrer);
+            if (ref.origin === location.origin && !/\/v1\/|\/archive\.html$/.test(ref.pathname) && history.length > 1) {
+              history.back();
+              return;
+            }
+          }
+        } catch (_) {}
+        location.href = 'index.html';
       };
-      document.getElementById('archBack').onclick = goBack;
-      document.getElementById('archBackCard').onclick = goBack;
       document.getElementById('archGo').onclick = () => {
         location.href = selected.href;
       };

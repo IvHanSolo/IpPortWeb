@@ -12,9 +12,12 @@
     diary:     { label: 'Substack',      hint: 'click to open',      href: 'https://substack.com/@ivanphilips', external: true },
     folder:    { label: 'Assignments',   hint: 'click to open',      href: 'other-works.html?folder=Assignments' },
     safe:      { label: 'Archive',       hint: 'choose version',     href: 'archive.html' },
-    pencil:    { label: 'WIP',           hint: 'click to open',      href: 'other-works.html?folder=WIP' },
-    paint:     { label: 'Artbook',       hint: 'coming soon',        status: 'soon', desc: 'Interactive Artbook sketches and paintings are coming soon.' },
-    pen:       { label: 'Written Works', hint: 'click to open',      href: 'writing.html' }
+    pencil:     { label: 'WIP',           hint: 'click to open',      href: 'other-works.html?folder=WIP' },
+    paint:      { label: 'Artbook',       hint: 'coming soon',        status: 'soon', desc: 'Interactive Artbook sketches and paintings are coming soon.' },
+    pen:        { label: 'Written Works', hint: 'click to open',      href: 'writing.html' },
+    headphones: { label: 'Music',         hint: 'coming soon',        status: 'soon', desc: 'Playlists, scores, and sound experiments are coming soon.' },
+    comic:      { label: 'CSM',           hint: 'graphic novel',      href: 'other-works.html?folder=CSM' },
+    vinyl:      { label: 'Album Art',     hint: 'sleeves & posters',  href: 'other-works.html?folder=Album%20Art' }
   };
 
   const DEFAULT_NOTES = [
@@ -963,6 +966,32 @@
         { badge: 'Artbook', tag: 'WIP', title: 'Visuals', sub: 'In Progress' }
       ]);
       desc = item.desc;
+    } else if (key === 'headphones') {
+      kicker = 'Sound & Score';
+      bodyHtml = trioHtml([
+        { badge: 'Playlists', tag: 'Soon', title: 'Curated', sub: 'Coming Soon' },
+        { badge: 'Sound Design', tag: 'Soon', title: 'Audio Studies', sub: 'Coming Soon' },
+        { badge: 'Music', tag: 'WIP', title: 'Tracks', sub: 'In Progress' }
+      ]);
+      desc = item.desc;
+    } else if (key === 'comic') {
+      kicker = 'Graphic Novel';
+      const csmGrp = (siteData?.other || []).find(g => g.title === 'CSM');
+      const items = (csmGrp?.items || []).slice(0, 3);
+      bodyHtml = items.length
+        ? trioHtml(items.map(it => ({ img: it.src || '', badge: it.title, tag: 'CSM', title: it.title, sub: 'Graphic Novel' })))
+        : '';
+      desc = csmGrp?.desc || 'A detective noire graphic novel written by Ivan Philips and illustrated by Soumitra Lovalekar.';
+      ctaLabel = 'Open CSM →';
+    } else if (key === 'vinyl') {
+      kicker = 'Album Sleeves';
+      const albGrp = (siteData?.other || []).find(g => g.title === 'Album Art');
+      const items = (albGrp?.items || []).slice(0, 3);
+      bodyHtml = items.length
+        ? trioHtml(items.map(it => ({ img: it.thumb || it.src || '', badge: it.title, tag: it.date || 'Album Art', title: it.title, sub: it.artist || 'Cover Art' })))
+        : '';
+      desc = albGrp?.desc || 'Concept album sleeves, typography pairings, and 2:3 music posters.';
+      ctaLabel = 'Open Album Art →';
     }
 
     openModal(

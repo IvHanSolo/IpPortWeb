@@ -192,8 +192,7 @@ html[data-theme-mode="dark"] .desk-item:focus-visible{
   text-align:center;pointer-events:none;z-index:15;width:min(46vw,380px);
 }
 .welcome-halo{
-  display:inline-block;padding:1.2rem 2.2rem;border-radius:999px;
-  background:radial-gradient(ellipse at center,var(--paper) 0%,transparent 76%);
+  display:inline-block;padding:1.2rem 2.2rem;
 }
 .welcome-title{
   margin:0;font:italic 400 clamp(2.4rem,5.4vw,4.5rem)/1.04 var(--f-serif);letter-spacing:-.015em;

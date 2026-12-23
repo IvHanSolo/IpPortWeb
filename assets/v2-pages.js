@@ -35,14 +35,25 @@
     ['thanks', 'special-thanks.html', 'Thanks'],
     ['archive', 'archive.html', 'Archive']
   ];
+  const DRAFT_MAP = {
+    writing: 'drafts/writing.html',
+    video: 'drafts/video.html',
+    other: (new URLSearchParams(location.search).get('folder') || '').toLowerCase() === 'album art' ? 'drafts/album-art.html' : 'drafts/csm.html',
+    about: 'drafts/about.html',
+    thanks: 'drafts/special-thanks.html'
+  };
   const hdr = document.getElementById('v2Hdr');
   if (hdr) {
+    const draftHref = DRAFT_MAP[PAGE] || '';
     hdr.innerHTML = `
       <a class="v2-brand" href="index.html">IvanPhilips.com</a>
       <nav class="v2-nav" aria-label="Primary">
         ${NAV_LINKS.map(([k, h, lbl]) => `<a href="${h}"${PAGE === k ? ' aria-current="page"' : ''}>${lbl}</a>`).join('')}
       </nav>
-      <button type="button" id="bwToggle" class="bw-pill"></button>`;
+      <div style="display:flex;align-items:center;gap:.45rem;flex-wrap:wrap">
+        ${draftHref ? `<a id="v2LayoutSwitch" href="${draftHref}" class="bw-pill">New Layout ↗</a>` : ''}
+        <button type="button" id="bwToggle" class="bw-pill"></button>
+      </div>`;
     applyTheme(getTheme(), false);
     document.getElementById('bwToggle').onclick = () => {
       const cur = document.documentElement.dataset.themeMode === 'dark' ? 'dark' : 'light';
@@ -361,6 +372,8 @@
       btn.onclick = () => {
         root.querySelectorAll('[data-of]').forEach(b => b.classList.toggle('on', b === btn));
         applyFilter(btn.dataset.of);
+        const sw = document.getElementById('v2LayoutSwitch');
+        if (sw) sw.href = btn.dataset.of === 'Album Art' ? 'drafts/album-art.html' : 'drafts/csm.html';
       };
     });
     root.querySelectorAll('[data-oopen]').forEach(btn => {

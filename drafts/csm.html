@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <title>CSM (Noire Landing Draft) — Ivan Philips</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Courier+Prime:wght@400;700&display=swap">
+  <link rel="stylesheet" href="drafts.css?v=1">
+</head>
+<body class="world-csm" data-draft-world="csm">
+  <div class="csm-progress" id="csmBar"></div>
+  <nav class="csm-float-nav" aria-label="CSM navigation">
+    <a href="../index.html" class="draft-pill">← Desk</a>
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+      <a id="draftBackV2" href="../other-works.html?folder=CSM" class="draft-pill">← Current V2 Layout</a>
+      <button type="button" id="csmMenuBtn" class="draft-pill">≡ Chapters</button>
+    </div>
+  </nav>
+  <div class="csm-drawer" id="csmDrawer" hidden>
+    <div style="text-align:center;display:grid;gap:1.1rem">
+      <button type="button" id="csmDrawerClose" class="draft-pill" style="justify-self:center">Close ×</button>
+      <a href="#csmTop" style="font:400 2rem/1.1 'Anton',sans-serif;text-transform:uppercase">00 · Title Card</a>
+      <a href="#csmStory" style="font:400 2rem/1.1 'Anton',sans-serif;text-transform:uppercase">01 · Case Dossier &amp; Panels</a>
+      <a href="#csmCredits" style="font:400 2rem/1.1 'Anton',sans-serif;text-transform:uppercase">02 · Creative Team</a>
+      <a href="album-art.html" class="draft-pill" style="justify-self:center">Open Album Art Player →</a>
+    </div>
+  </div>
+  <main id="csmRoot"></main>
+  <script src="drafts.js?v=1"></script>
+</body>
+</html>

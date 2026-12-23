@@ -5,7 +5,7 @@
 
   const ITEMS = {
     reel:      { label: 'Videos',        hint: 'click to open',      href: 'video.html' },
-    clapboard: { label: 'Films',         hint: 'samsara (2023)',     href: 'video.html?play=Samsara' },
+    clapboard: { label: 'Films',         hint: 'Films and Shortfilms', href: 'video.html?play=Samsara' },
     notes:     { label: 'Notes',         hint: 'read & leave notes', status: 'notes' },
     photo:     { label: 'Album',         hint: 'open album preview', status: 'album', href: 'photography.html' },
     idcard:    { label: 'About Me',      hint: 'click to open',      href: 'about.html' },
@@ -18,7 +18,7 @@
     headphones: { label: 'Music',         hint: 'coming soon',        status: 'soon', desc: 'Playlists, scores, and sound experiments are coming soon.' },
     comic:      { label: 'CSM',           hint: 'graphic novel',      href: 'other-works.html?folder=CSM' },
     vinyl:      { label: 'Album Art',     hint: 'sleeves & posters',  href: 'other-works.html?folder=Album%20Art' },
-    thanks:     { label: 'Thank You',     hint: 'credits & notes',    href: 'special-thanks.html' }
+    thanks:     { label: 'Thank You',     hint: 'credits & notes',    href: 'special-thanks.html', direct: true }
   };
 
   const DEFAULT_NOTES = [
@@ -1039,6 +1039,8 @@
     btn.addEventListener('click', () => {
       if (item.status === 'notes') {
         openNotesModal();
+      } else if (item.direct && item.href) {
+        location.href = item.href;
       } else {
         openDeskPreview(key, item);
       }

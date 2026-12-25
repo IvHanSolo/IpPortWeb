@@ -5,7 +5,7 @@
 
   const ITEMS = {
     reel:       { label: 'Videos',        hint: 'click to open',      href: 'video.html' },
-    clapboard:  { label: 'Short Films',   hint: 'Films and Shortfilms', href: 'video.html?folder=Short%20Films&play=Samsara' },
+    clapboard:  { label: 'Short Films',   hint: 'Films and Shortfilms', href: 'short-films.html' },
     notes:      { label: 'Notes',         hint: 'read & leave notes', status: 'notes' },
     photo:      { label: 'Images',        hint: 'open album preview', status: 'album', href: 'photography.html' },
     idcard:     { label: 'About Me',      hint: 'click to open',      href: 'about.html' },
@@ -981,8 +981,8 @@
       if (script) cards.push({ badge: 'Samsara Script', tag: 'PDF · 2023', title: 'Screenplay', sub: 'Marathi / Hindi' });
       others.forEach(o => cards.push({ img: o.thumb || ytThumb(o.embed), title: o.title, sub: 'Short Film' }));
       bodyHtml = cards.length ? trioHtml(cards) : '';
-      desc = sam?.desc || 'Samsara (2023) — Marathi thriller short film, St. Xavier’s College, Mumbai.';
-      ctaLabel = 'Watch Samsara →';
+      desc = sam?.desc || 'Samsara (2023) & Moksh — Narrative short films by Ivan Philips.';
+      ctaLabel = 'Open Short Films →';
     } else if (key === 'pen') {
       kicker = 'Scripts & Stories';
       const scripts = (siteData?.writing?.items || []).slice(0, 3);

@@ -30,6 +30,7 @@
     ['writing', 'writing.html', 'Written Works'],
     ['photography', 'photography.html', 'Images'],
     ['video', 'video.html', 'Videos'],
+    ['shortfilms', 'short-films.html', 'Short Films'],
     ['assignments', 'assignments.html', 'Assignments'],
     ['csm', 'csm.html', 'CSM'],
     ['album', 'album-art.html', 'Album Art'],
@@ -451,11 +452,20 @@
   }
 
   /* ---- Minimalist Glass UI Image Portfolio ---- */
+  const shuffleList = arr => {
+    const out = arr.slice();
+    for (let i = out.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [out[i], out[j]] = [out[j], out[i]];
+    }
+    return out;
+  };
+
   function renderPhotobook(data) {
     const albums = (data.photography?.leisure || [])
       .map(al => {
         const folder = al.folder || '';
-        const photos = (al.items || [])
+        const photos = shuffleList((al.items || [])
           .map(it => (typeof it === 'string' ? { src: it } : { ...it }))
           .filter(it => it.src)
           .map(it => ({
@@ -463,12 +473,12 @@
             album: al.title,
             src: /^(https?:|\/)/.test(it.src) ? it.src : folder + it.src,
             title: it.title || it.src.split('/').pop().replace(/\.\w+$/, '').replace(/[-_]+/g, ' ')
-          }));
+          })));
         return { ...al, photos };
       })
       .filter(al => al.photos.length > 0);
 
-    const allPhotos = albums.flatMap(a => a.photos);
+    const allPhotos = shuffleList(albums.flatMap(a => a.photos));
     let activeAlbum = 'All';
     let viewLayout = 'grid';
     const root = document.getElementById('v2Main');

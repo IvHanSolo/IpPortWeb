@@ -31,31 +31,64 @@
     document.head.appendChild(s);
   }));
 
-  /* ---- 1. Old-School YouTube (Videos & Short Films) ---- */
+  const shuffleList = arr => {
+    const out = arr.slice();
+    for (let i = out.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [out[i], out[j]] = [out[j], out[i]];
+    }
+    return out;
+  };
+
+  /* ---- 1. Old-School YouTube (Videos: Coursework Ads & Visual Vignettes) ---- */
   function initYouTube(data) {
-    const folders = data.video?.folders || [];
-    const all = folders.flatMap(f => (f.items || []).map(x => ({ ...x, folder: f.title })));
+    const folders = (data.video?.folders || []).filter(f => !/^short films$/i.test(f.title));
+    const rawAll = folders.flatMap(f => (f.items || []).map(x => ({ ...x, folder: f.title })));
+    const all = shuffleList(rawAll);
     const scripts = data.writing?.items || [];
     const qs = new URLSearchParams(location.search);
     const qsFolder = qs.get('folder') || '';
     const qsPlay = qs.get('play') || '';
 
     let activeFolder = folders.find(f => f.title.toLowerCase() === qsFolder.toLowerCase())?.title || '';
-    const samsaraIdx = all.findIndex(v => /samsara/i.test(v.title));
     let activeIdx = qsPlay
       ? Math.max(0, all.findIndex(v => v.title.toLowerCase() === qsPlay.toLowerCase()))
-      : (activeFolder ? Math.max(0, all.findIndex(v => v.folder === activeFolder)) : (samsaraIdx >= 0 ? samsaraIdx : 0));
+      : (activeFolder ? Math.max(0, all.findIndex(v => v.folder === activeFolder)) : 0);
     let searchQ = '';
 
-    const fakeThreads = {
-      Samsara: [
-        { user: '@CinephileRohan', color: '#cc181e', time: '2 years ago', text: 'The tension building up with Marathi dialogue feels super authentic.' },
-        { user: '@FilmClub_MUM', color: '#167ac6', time: '1 year ago', text: 'Clean pacing for a college short thriller — framing really sells the mood.' },
-        { user: '@AishaCut', color: '#2e7d32', time: '8 months ago', text: 'Came from the Written Works script link, cool seeing the adaptation side by side.' }
+    const videoStats = {
+      'Financial Management': { views: 4820, likes: 138 },
+      Marketing: { views: 7190, likes: 214 },
+      'Media Law': { views: 3940, likes: 112 },
+      Coffee: { views: 9460, likes: 346 },
+      'The Shortcut': { views: 12830, likes: 489 }
+    };
+
+    const videoThreads = {
+      'Financial Management': [
+        { user: '@FinClub_FLAME', color: '#167ac6', time: '1 year ago', text: 'Turning a finance syllabus concept into an actual ad pitch is super clean.' },
+        { user: '@RohanK_MB', color: '#2e7d32', time: '9 months ago', text: 'Tight scripting on this one — gets the point across in seconds.' },
+        { user: '@AdClassArchive', color: '#cc181e', time: '5 months ago', text: 'Way sharper pacing than standard coursework presentations.' }
       ],
-      default: [
-        { user: '@MayaFrames', color: '#6a1b9a', time: '6 months ago', text: 'Love the visual rhythm and editing choices on this piece.' },
-        { user: '@IndieLensIN', color: '#ef6c00', time: '3 months ago', text: 'Subscribed! Looking forward to seeing more film & production work.' }
+      Marketing: [
+        { user: '@BrandLabIN', color: '#cc181e', time: '1 year ago', text: 'Strong hook right out of the gate, classic spec-commercial energy.' },
+        { user: '@MeeraVisuals', color: '#6a1b9a', time: '7 months ago', text: 'The product framing and comedic timing work really well together.' },
+        { user: '@KabirEdits', color: '#00796b', time: '3 months ago', text: 'Clean cutdowns and audio mix on the punchline.' }
+      ],
+      'Media Law': [
+        { user: '@MediaEthics101', color: '#1565c0', time: '11 months ago', text: 'Making Media Law feel watchable as a quick spot is no small feat.' },
+        { user: '@SiddharthV', color: '#ef6c00', time: '6 months ago', text: 'Really clear premise — felt like a legit PSA campaign.' },
+        { user: '@AnanyaScript', color: '#4527a0', time: '2 months ago', text: 'Short, punchy, and memorable.' }
+      ],
+      Coffee: [
+        { user: '@MorningRoastCut', color: '#6d4c41', time: '1 year ago', text: 'The tactile sound design around the brew ritual makes the whole piece.' },
+        { user: '@TaranColor', color: '#2e7d32', time: '8 months ago', text: 'Really cozy natural window tones and unhurried rhythm.' },
+        { user: '@MinimalReels', color: '#cc181e', time: '4 months ago', text: 'Proves you only need one everyday moment to build a mood.' }
+      ],
+      'The Shortcut': [
+        { user: '@NightCutFilms', color: '#111827', time: '1 year ago', text: 'That detour turn shifts the whole tone instantaneously — great micro-thriller!' },
+        { user: '@AaravGaffer', color: '#b91c1c', time: '9 months ago', text: 'Low-light framing keeps the tension locked in right until the end.' },
+        { user: '@ShortTakeMUM', color: '#167ac6', time: '3 months ago', text: 'Proof that tight editing beats runtime every time.' }
       ]
     };
     const extraComments = {};
@@ -69,9 +102,17 @@
         .map((v, i) => ({ v, i }))
         .filter(({ v }) => (!activeFolder || v.folder === activeFolder) && (!searchQ || `${v.title} ${v.desc || ''} ${v.folder}`.toLowerCase().includes(searchQ.toLowerCase())));
 
-      const comments = [...(extraComments[cur.title] || []), ...(fakeThreads[cur.title] || fakeThreads.default)];
+      const meta = videoStats[cur.title] || { views: 3250 + ((activeIdx * 917) % 6000), likes: 94 + ((activeIdx * 37) % 150) };
+      const comments = [
+        ...(extraComments[cur.title] || []),
+        ...(videoThreads[cur.title] || [
+          { user: '@MayaFrames', color: '#6a1b9a', time: '6 months ago', text: `Really liked the visual pacing in ${cur.title}.` },
+          { user: '@IndieLensIN', color: '#ef6c00', time: '2 months ago', text: `Subscribed for more edits in ${cur.folder}!` }
+        ])
+      ];
       const matchingScript = scripts.find(s => s.title.toLowerCase() === cur.title.toLowerCase());
-      const likes = 142 + (likedMap[cur.title] ? 1 : 0);
+      const likes = meta.likes + (likedMap[cur.title] ? 1 : 0);
+      const viewsStr = meta.views.toLocaleString('en-US');
 
       root.innerHTML = `
         <div>
@@ -81,7 +122,7 @@
             <div class="yt-meta-row">
               <div class="yt-chan">
                 <img class="yt-avatar" src="images/profile.webp" alt="Ivan Philips">
-                <div><b style="display:block">Ivan Philips</b><span style="font-size:.78rem;color:#666">${esc(cur.folder)} · 14,820 views</span></div>
+                <div><b style="display:block">Ivan Philips</b><span style="font-size:.78rem;color:#666">${esc(cur.folder)} · ${esc(viewsStr)} views</span></div>
                 <span class="yt-sub-btn">Subscribed</span>
               </div>
               <div style="display:flex;gap:.45rem;flex-wrap:wrap">
@@ -315,7 +356,7 @@
         <p style="margin:0 0 1rem;opacity:.82">${esc(cur.desc || '')}</p>
         <div style="display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1.25rem;font-family:system-ui,sans-serif">
           ${cur.pdf ? `<a class="world-pill" href="${esc(cur.pdf)}" download>Download PDF</a>` : ''}
-          ${cur.watch ? `<a class="world-pill" href="video.html?play=${encodeURIComponent(cur.title)}">Watch Film ↗</a>` : ''}
+          ${cur.watch ? `<a class="world-pill" href="short-films.html?play=${encodeURIComponent(cur.title)}">Watch Film ↗</a>` : ''}
           <a class="world-pill" href="https://substack.com/@ivanphilips" target="_blank" rel="noopener">Substack ↗</a>
         </div>
         <div class="rdr-pages" id="rdrPages"><p style="opacity:.7">Loading script pages inline...</p></div>`;
@@ -517,10 +558,99 @@
     draw();
   }
 
+  /* ---- 9. OTT Streaming Catalogue (Short Films: Samsara & Moksh) ---- */
+  function initShortFilmsOtt(data) {
+    const sf = (data.video?.folders || []).find(f => /^short films$/i.test(f.title));
+    const films = (sf?.items || []).slice();
+    const scripts = data.writing?.items || [];
+    const qsPlay = new URLSearchParams(location.search).get('play') || '';
+    const ordered = qsPlay ? films : shuffleList(films);
+    let activeIdx = qsPlay ? Math.max(0, ordered.findIndex(f => f.title.toLowerCase() === qsPlay.toLowerCase())) : 0;
+    let isPlaying = false;
+
+    const ottTags = {
+      Samsara: { tag: 'THRILLER · MARATHI · ST. XAVIER’S MUMBAI', meta: '2023 · Short Film · Vanava Production' },
+      Moksh: { tag: 'DRAMA · PSYCHOLOGICAL · NARRATIVE SHORT', meta: 'Narrative Short Film' }
+    };
+
+    const root = document.getElementById('ottRoot');
+    const draw = () => {
+      const cur = ordered[activeIdx] || ordered[0];
+      if (!cur) return;
+      const thumb = ytThumb(cur);
+      const script = scripts.find(s => s.title.toLowerCase() === cur.title.toLowerCase());
+      const info = ottTags[cur.title] || { tag: 'SHORT FILM', meta: cur.date || 'Narrative Short' };
+
+      root.innerHTML = `
+        ${isPlaying ? `
+          <section class="ott-stage-wrap">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem;flex-wrap:wrap;gap:.5rem">
+              <div><strong style="font:400 1.5rem/1 'Anton',sans-serif;letter-spacing:.03em;text-transform:uppercase">${esc(cur.title)}</strong> <span style="color:#a1a1aa;font-size:.86rem">· ${esc(info.meta)}</span></div>
+              <div style="display:flex;gap:.5rem">
+                ${script ? `<a href="writing.html?script=${encodeURIComponent(script.title)}" class="world-pill">Read Screenplay ↗</a>` : ''}
+                <button type="button" id="ottExitPlay" class="world-pill" style="background:#e50914;border-color:#e50914;color:#fff">× Exit Player</button>
+              </div>
+            </div>
+            <div class="ott-stage"><iframe src="${esc(ytEmbed(cur.embed).replace('autoplay=0', 'autoplay=1'))}" title="${esc(cur.title)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+          </section>
+        ` : `
+          <section class="ott-hero">
+            ${thumb ? `<img class="ott-bg" src="${esc(thumb)}" alt="${esc(cur.title)}">` : ''}
+            <div class="ott-scrim"></div>
+            <div class="ott-hero-body">
+              <p class="ott-kicker"><span>●</span> ${esc(info.tag)}</p>
+              <h1 class="ott-title">${esc(cur.title)}</h1>
+              <p style="margin:0 0 .45rem;font-size:.88rem;color:#d4d4d8;font-weight:600">${esc(info.meta)}</p>
+              <p style="margin:0;color:#e4e4e7;max-width:56ch">${esc(cur.desc || '')}</p>
+              <div class="ott-actions">
+                <button type="button" id="ottPlayBtn" class="ott-play-btn">▶ Play Film</button>
+                ${script ? `<a href="writing.html?script=${encodeURIComponent(script.title)}" class="ott-sec-btn">+ Read Screenplay ↗</a>` : ''}
+              </div>
+            </div>
+          </section>
+        `}
+        <section class="ott-shelf">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:.5rem">
+            <h2 style="margin:0;font-size:1.2rem;font-weight:700">Selected Short Films (${ordered.length})</h2>
+            <span style="font-size:.82rem;color:#a1a1aa">Select a film to stream or inspect screenplay notes</span>
+          </div>
+          <div class="ott-cards">
+            ${ordered.map((film, i) => {
+              const fThumb = ytThumb(film);
+              const fInfo = ottTags[film.title] || { meta: 'Short Film' };
+              return `<button type="button" class="ott-card${i === activeIdx ? ' on' : ''}" data-ott-idx="${i}">
+                ${fThumb ? `<img src="${esc(fThumb)}" alt="${esc(film.title)}">` : ''}
+                <span class="ott-tag">${i === activeIdx ? (isPlaying ? 'Now Streaming' : 'Featured') : 'Watch'}</span>
+                <div class="ott-card-cap">
+                  <strong style="font:400 1.45rem/1.05 'Anton',sans-serif;letter-spacing:.03em;text-transform:uppercase">${esc(film.title)}</strong>
+                  <span style="font-size:.8rem;color:#d4d4d8;margin-top:.2rem">${esc(fInfo.meta)}</span>
+                </div>
+              </button>`;
+            }).join('')}
+          </div>
+        </section>`;
+
+      const playBtn = document.getElementById('ottPlayBtn');
+      if (playBtn) playBtn.onclick = () => { isPlaying = true; draw(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+      const exitBtn = document.getElementById('ottExitPlay');
+      if (exitBtn) exitBtn.onclick = () => { isPlaying = false; draw(); };
+      root.querySelectorAll('[data-ott-idx]').forEach(btn => {
+        btn.onclick = () => {
+          activeIdx = +btn.dataset.ottIdx;
+          isPlaying = false;
+          draw();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+      });
+    };
+    draw();
+  }
+
   fetch('content.json')
     .then(r => r.json())
     .then(data => {
       if (WORLD === 'yt') initYouTube(data);
+      else if (WORLD === 'ott') initShortFilmsOtt(data);
       else if (WORLD === 'csm') initCsm(data);
       else if (WORLD === 'spot') initAlbumPlayer(data);
       else if (WORLD === 'reader') initWebreader(data);

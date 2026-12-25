@@ -283,3 +283,69 @@ body.world-app{margin:0;background:#0e1015;color:#f3f4f6;font:15px/1.55 "Plus Ja
   font:600 .72rem/1.2 "Courier Prime",monospace;letter-spacing:.06em;text-transform:uppercase;
   background:rgba(245,158,11,.15);color:#fbbf24;border:1px solid rgba(245,158,11,.35);
 }
+
+/* ============ 11. SHORT FILMS: OTT STREAMING PLATFORM ============ */
+body.world-ott{margin:0;background:#09090b;color:#f4f4f5;font:15px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+.ott-hdr{
+  position:sticky;top:0;z-index:30;padding:.85rem clamp(1rem,4vw,3rem);
+  background:linear-gradient(180deg,rgba(9,9,11,.94),rgba(9,9,11,.74));backdrop-filter:blur(12px);
+  border-bottom:1px solid rgba(255,255,255,.08);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.8rem;
+}
+.ott-brand{display:inline-flex;align-items:center;gap:.45rem;font-weight:800;letter-spacing:.12em;font-size:.92rem}
+.ott-brand b{background:#e50914;color:#fff;padding:.18rem .48rem;border-radius:4px;font-weight:800}
+.ott-hero{
+  position:relative;min-height:clamp(440px,70dvh,640px);display:flex;align-items:flex-end;
+  padding:3.5rem clamp(1rem,4.5vw,3.5rem) 2.8rem;overflow:hidden;border-bottom:1px solid rgba(255,255,255,.08);
+}
+.ott-bg{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.55) contrast(1.06);
+  transform:scale(1.04);z-index:0;
+}
+.ott-scrim{
+  position:absolute;inset:0;z-index:1;
+  background:
+    linear-gradient(90deg,#09090b 0%,rgba(9,9,11,.84) 44%,rgba(9,9,11,.25) 100%),
+    linear-gradient(0deg,#09090b 0%,transparent 48%);
+}
+.ott-hero-body{position:relative;z-index:2;max-width:650px}
+.ott-kicker{
+  display:inline-flex;align-items:center;gap:.5rem;margin:0 0 .55rem;
+  font-size:.76rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#facc15;
+}
+.ott-kicker span{color:#e50914}
+.ott-title{margin:0 0 .6rem;font:400 clamp(2.8rem,7.5vw,5.2rem)/.94 "Anton",Impact,sans-serif;letter-spacing:.03em;text-transform:uppercase}
+.ott-actions{display:flex;flex-wrap:wrap;gap:.65rem;margin-top:1.25rem}
+.ott-play-btn{
+  display:inline-flex;align-items:center;gap:.5rem;padding:.62rem 1.35rem;border-radius:6px;
+  background:#fff;color:#09090b;font-weight:700;font-size:.94rem;transition:opacity .15s,transform .15s;
+}
+.ott-play-btn:hover{opacity:.9;transform:translateY(-1px)}
+.ott-sec-btn{
+  display:inline-flex;align-items:center;gap:.45rem;padding:.62rem 1.2rem;border-radius:6px;
+  background:rgba(255,255,255,.16);color:#fff;font-weight:600;font-size:.92rem;
+  border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(8px);
+}
+.ott-sec-btn:hover{background:rgba(255,255,255,.24)}
+.ott-stage-wrap{max-width:1180px;margin:0 auto;padding:1.8rem clamp(1rem,4vw,3rem) 0}
+.ott-stage{aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,.16);box-shadow:0 24px 64px rgba(0,0,0,.75)}
+.ott-stage iframe{width:100%;height:100%;border:0;display:block}
+.ott-shelf{max-width:1180px;margin:0 auto;padding:2.2rem clamp(1rem,4vw,3rem) 4rem}
+.ott-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:1.25rem;margin-top:1rem}
+.ott-card{
+  position:relative;aspect-ratio:16/9;border-radius:8px;overflow:hidden;text-align:left;
+  border:2px solid rgba(255,255,255,.12);background:#141418;transition:transform .24s ease,border-color .22s ease;
+}
+.ott-card:hover,.ott-card.on{transform:translateY(-3px);border-color:#e50914}
+.ott-card img{width:100%;height:100%;object-fit:cover;display:block;filter:brightness(.76);transition:transform .35s ease,filter .25s ease}
+.ott-card:hover img{transform:scale(1.04);filter:brightness(.9)}
+.ott-card-cap{
+  position:absolute;inset:0;padding:1rem;display:flex;flex-direction:column;justify-content:flex-end;
+  background:linear-gradient(0deg,rgba(9,9,11,.94) 8%,rgba(9,9,11,.4) 55%,transparent 100%);
+}
+.ott-tag{
+  position:absolute;top:.7rem;left:.75rem;padding:.18rem .55rem;border-radius:4px;
+  font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  background:rgba(9,9,11,.78);color:#e4e4e7;border:1px solid rgba(255,255,255,.2);
+}
+.ott-card.on .ott-tag{background:#e50914;border-color:#e50914;color:#fff}
+

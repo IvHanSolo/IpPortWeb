@@ -63,6 +63,9 @@
         </div>`;
     }
     applyTheme(getTheme(), false);
+    const syncHdrH = () => document.documentElement.style.setProperty('--v2-hdr-h', Math.max(0, hdr.offsetHeight - 1) + 'px');
+    syncHdrH();
+    window.addEventListener('resize', syncHdrH);
     document.getElementById('bwToggle').onclick = () => {
       const cur = document.documentElement.dataset.themeMode === 'dark' ? 'dark' : 'light';
       applyTheme(cur === 'dark' ? 'light' : 'dark', true);
@@ -519,19 +522,19 @@
       current.photos.forEach((p, idx) => cols[idx % colCount].push({ p, idx }));
 
       root.innerHTML = `
-        <section class="pg-hero">
-          <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:1rem">
+        <section class="glass-bar">
+          <div style="width:100%;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:.8rem">
             <div>
-              <p class="v2-kicker" style="margin-bottom:.35rem">Selected Frames</p>
+              <p class="v2-kicker" style="margin-bottom:.25rem">Selected Frames</p>
               <h1>${esc(current.title)}</h1>
-              <p style="margin:.35rem 0 0;color:var(--mut);font:400 .96rem/1.4 var(--f-sub)">${esc(current.sub)}</p>
+              <p class="glass-sub">${esc(current.sub)}</p>
             </div>
             <div class="glass-view-switch" role="group" aria-label="Gallery density">
               <button type="button" class="glass-chip${viewLayout === 'grid' ? ' on' : ''}" data-glay="grid">Grid</button>
               <button type="button" class="glass-chip${viewLayout === 'editorial' ? ' on' : ''}" data-glay="editorial">Large</button>
             </div>
           </div>
-          <div class="glass-pills" role="tablist" aria-label="Series" style="margin-top:1.15rem">
+          <div class="glass-pills" role="tablist" aria-label="Series">
             <button type="button" class="glass-chip${activeAlbum === 'All' ? ' on' : ''}" data-gal="All">All (${allPhotos.length})</button>
             ${albums.map(a => `<button type="button" class="glass-chip${activeAlbum === a.title ? ' on' : ''}" data-gal="${esc(a.title)}">${esc(a.title)} (${a.photos.length})</button>`).join('')}
           </div>

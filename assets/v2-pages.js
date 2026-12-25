@@ -42,14 +42,26 @@
   ];
   const hdr = document.getElementById('v2Hdr');
   if (hdr) {
-    hdr.innerHTML = `
-      <a class="v2-brand" href="index.html">IvanPhilips.com</a>
-      <nav class="v2-nav" aria-label="Primary">
-        ${NAV_LINKS.map(([k, h, lbl]) => `<a href="${h}"${PAGE === k ? ' aria-current="page"' : ''}>${lbl}</a>`).join('')}
-      </nav>
-      <div style="display:flex;align-items:center;gap:.45rem;flex-wrap:wrap">
-        <button type="button" id="bwToggle" class="bw-pill"></button>
-      </div>`;
+    if (PAGE === 'photography') {
+      hdr.innerHTML = `
+        <div style="display:flex;align-items:center;gap:.65rem;flex-wrap:wrap">
+          <a href="index.html" class="bw-pill">← Desk</a>
+          <span class="v2-brand">Photography</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:.45rem;flex-wrap:wrap">
+          <a href="album-art.html" class="bw-pill">Album Art →</a>
+          <button type="button" id="bwToggle" class="bw-pill"></button>
+        </div>`;
+    } else {
+      hdr.innerHTML = `
+        <a class="v2-brand" href="index.html">IvanPhilips.com</a>
+        <nav class="v2-nav" aria-label="Primary">
+          ${NAV_LINKS.map(([k, h, lbl]) => `<a href="${h}"${PAGE === k ? ' aria-current="page"' : ''}>${lbl}</a>`).join('')}
+        </nav>
+        <div style="display:flex;align-items:center;gap:.45rem;flex-wrap:wrap">
+          <button type="button" id="bwToggle" class="bw-pill"></button>
+        </div>`;
+    }
     applyTheme(getTheme(), false);
     document.getElementById('bwToggle').onclick = () => {
       const cur = document.documentElement.dataset.themeMode === 'dark' ? 'dark' : 'light';
@@ -455,6 +467,7 @@
 
     const allPhotos = albums.flatMap(a => a.photos);
     let activeAlbum = 'All';
+    let viewLayout = 'grid';
     const root = document.getElementById('v2Main');
 
     const openLightbox = (list, startIdx) => {
@@ -462,17 +475,10 @@
       const show = () => {
         const p = list[idx];
         if (!p) return;
-        const ex = Object.assign({ location: p.location }, p.exif || {});
-        const exifStr = ['camera', 'lens', 'aperture', 'shutter', 'iso', 'focal', 'date', 'location']
-          .filter(k => ex[k])
-          .map(k => `<span>${esc(ex[k])}</span>`)
-          .join('');
         openModal(
-          `${p.album} · ${idx + 1} / ${list.length}`,
-          p.title,
-          `<img src="${esc(p.src)}" alt="${esc(p.title)}" style="width:100%;max-height:70dvh;object-fit:contain;border-radius:10px;margin:.5rem 0">
-          ${p.desc ? `<p style="margin:0 0 .4rem;color:var(--mut);font:400 .95rem/1.4 var(--f-sub)">${esc(p.desc)}</p>` : ''}
-          ${exifStr ? `<div class="pb-exif">${exifStr}</div>` : ''}
+          `${idx + 1} / ${list.length}`,
+          p.album,
+          `<img src="${esc(p.src)}" alt="${esc(p.album)} photograph ${idx + 1}" style="width:100%;max-height:76dvh;object-fit:contain;border-radius:6px;margin:.45rem 0">
           <div class="glass-lb-nav">
             <button type="button" class="v2-btn" id="lbPrev">← Previous</button>
             <button type="button" class="v2-btn" id="lbNext">Next →</button>
@@ -495,32 +501,44 @@
 
     const draw = () => {
       const current = activeAlbum === 'All'
-        ? { title: 'Image Portfolio', desc: `${allPhotos.length} curated monochrome & colour frames across ${albums.length} collections.`, photos: allPhotos }
-        : albums.find(a => a.title === activeAlbum) || albums[0];
+        ? { title: 'Ivan Philips', sub: `${allPhotos.length} Photographs · ${albums.length} Series`, photos: allPhotos }
+        : (() => {
+          const al = albums.find(a => a.title === activeAlbum) || albums[0];
+          return al ? { title: al.title, sub: `${al.photos.length} Photographs`, photos: al.photos } : null;
+        })();
       if (!current) {
         root.innerHTML = '<p style="color:var(--mut)">No photography collections found.</p>';
         return;
       }
 
-      const colCount = window.innerWidth <= 680 ? 2 : window.innerWidth <= 980 ? 3 : 4;
+      const w = window.innerWidth;
+      const colCount = viewLayout === 'editorial'
+        ? (w <= 680 ? 1 : 2)
+        : (w <= 680 ? 2 : w <= 980 ? 3 : 4);
       const cols = Array.from({ length: colCount }, () => []);
       current.photos.forEach((p, idx) => cols[idx % colCount].push({ p, idx }));
 
       root.innerHTML = `
-        <div class="glass-bar">
-          <div>
-            <h1>${esc(current.title === 'Image Portfolio' ? 'Image Portfolio' : current.title)}</h1>
-            <p>${esc(current.desc || '')}</p>
+        <section class="pg-hero">
+          <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:1rem">
+            <div>
+              <p class="v2-kicker" style="margin-bottom:.35rem">Selected Frames</p>
+              <h1>${esc(current.title)}</h1>
+              <p style="margin:.35rem 0 0;color:var(--mut);font:400 .96rem/1.4 var(--f-sub)">${esc(current.sub)}</p>
+            </div>
+            <div class="glass-view-switch" role="group" aria-label="Gallery density">
+              <button type="button" class="glass-chip${viewLayout === 'grid' ? ' on' : ''}" data-glay="grid">Grid</button>
+              <button type="button" class="glass-chip${viewLayout === 'editorial' ? ' on' : ''}" data-glay="editorial">Large</button>
+            </div>
           </div>
-          <div class="glass-pills" role="tablist" aria-label="Collections">
+          <div class="glass-pills" role="tablist" aria-label="Series" style="margin-top:1.15rem">
             <button type="button" class="glass-chip${activeAlbum === 'All' ? ' on' : ''}" data-gal="All">All (${allPhotos.length})</button>
             ${albums.map(a => `<button type="button" class="glass-chip${activeAlbum === a.title ? ' on' : ''}" data-gal="${esc(a.title)}">${esc(a.title)} (${a.photos.length})</button>`).join('')}
           </div>
-        </div>
-        <div class="glass-masonry">
-          ${cols.map(col => `<div class="glass-col">${col.map(({ p, idx }) => `<button type="button" class="glass-card" data-gidx="${idx}" aria-label="${esc(p.title)}">
-            <img src="${esc(p.src)}" alt="${esc(p.title)}"${idx < 16 ? '' : ' loading="lazy"'}>
-            <div class="glass-cap"><b>${esc(p.title)}</b><span>${esc(p.album)}${p.desc ? ` · ${esc(p.desc)}` : ''}</span></div>
+        </section>
+        <div class="glass-masonry${viewLayout === 'editorial' ? ' is-editorial' : ''}">
+          ${cols.map(col => `<div class="glass-col">${col.map(({ p, idx }) => `<button type="button" class="glass-card" data-gidx="${idx}" aria-label="${esc(p.album)} photograph ${idx + 1}">
+            <img src="${esc(p.src)}" alt="${esc(p.album)} photograph ${idx + 1}"${idx < 16 ? '' : ' loading="lazy"'}>
           </button>`).join('')}</div>`).join('')}
         </div>`;
 
@@ -529,6 +547,12 @@
           activeAlbum = btn.dataset.gal;
           draw();
           window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+      });
+      root.querySelectorAll('[data-glay]').forEach(btn => {
+        btn.onclick = () => {
+          viewLayout = btn.dataset.glay;
+          draw();
         };
       });
       root.querySelectorAll('[data-gidx]').forEach(card => {

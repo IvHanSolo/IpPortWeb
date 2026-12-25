@@ -3,22 +3,38 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f2f2ef">
+  <meta name="theme-color" content="#fbf7ee">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <title>Written Works — Ivan Philips</title>
-  <meta name="description" content="Written Works by Ivan Philips.">
-  <link rel="preload" href="assets/v2.css?v=1" as="style">
-  <link rel="preload" href="assets/v2-pages.js?v=1" as="script">
-  <link rel="preload" href="content.json" as="fetch" crossorigin>
-  <link rel="preload" href="assets/fonts/Champagne___Limousines.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="preload" href="assets/fonts/PlayfairDisplay-Italic.ttf" as="font" type="font/ttf" crossorigin>
-  <script>(function(){try{var m=localStorage.getItem("ipmode")==="dark"?"dark":"light";document.documentElement.dataset.themeMode=m;var mc=document.querySelector('meta[name="theme-color"]');if(mc)mc.setAttribute("content",m==="dark"?"#070707":"#f2f2ef");}catch(_){}})();</script>
-  <link rel="stylesheet" href="assets/v2.css?v=1">
+  <meta name="description" content="Scripts, screenplays, and stories by Ivan Philips.">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,700;1,6..72,400&display=swap">
+  <link rel="stylesheet" href="assets/worlds.css?v=2">
 </head>
-<body data-v2-page="writing">
-  <header class="v2-hdr" id="v2Hdr"></header>
-  <main class="v2-main" id="v2Main"></main>
-  <noscript><p style="padding:2rem;font:18px Georgia,serif">Enable JavaScript to read Written Works.</p></noscript>
-  <script src="assets/v2-pages.js?v=1"></script>
+<body class="world-reader" data-world="reader" data-rtheme="warm">
+  <header class="rdr-bar">
+    <div style="display:flex;align-items:center;gap:.5rem;flex-wrap:wrap">
+      <a href="index.html" class="world-pill">← Desk</a>
+      <button type="button" id="rdrDrawerBtn" class="world-pill">≡ Scripts Index</button>
+    </div>
+    <div style="display:flex;align-items:center;gap:.4rem;flex-wrap:wrap">
+      <button type="button" class="world-pill" data-rth="warm">Warm</button>
+      <button type="button" class="world-pill" data-rth="white">White</button>
+      <button type="button" class="world-pill" data-rth="night">Night</button>
+      <button type="button" id="rdrSmall" class="world-pill">A-</button>
+      <button type="button" id="rdrBig" class="world-pill">A+</button>
+      <a href="https://substack.com/@ivanphilips" target="_blank" rel="noopener" class="world-pill">Substack ↗</a>
+    </div>
+  </header>
+  <aside class="rdr-drawer" id="rdrDrawer" aria-label="Scripts drawer">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+      <b>Scripts &amp; Stories</b>
+      <button type="button" id="rdrDrawerClose" class="world-pill">×</button>
+    </div>
+    <div id="rdrDrawerList"></div>
+  </aside>
+  <main class="rdr-doc" id="rdrDoc"></main>
+  <noscript><p style="padding:2rem">Enable JavaScript to read Written Works or visit <a href="index.html">Desk</a>.</p></noscript>
+  <script src="assets/worlds.js?v=2"></script>
 </body>
 </html>

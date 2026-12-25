@@ -4,20 +4,21 @@
   const API_BASE = window.NOTES_API || '';
 
   const ITEMS = {
-    reel:      { label: 'Videos',        hint: 'click to open',      href: 'video.html' },
-    clapboard: { label: 'Films',         hint: 'Films and Shortfilms', href: 'video.html?play=Samsara' },
-    notes:     { label: 'Notes',         hint: 'read & leave notes', status: 'notes' },
-    photo:     { label: 'Album',         hint: 'open album preview', status: 'album', href: 'photography.html' },
-    idcard:    { label: 'About Me',      hint: 'click to open',      href: 'about.html' },
-    diary:     { label: 'Substack',      hint: 'click to open',      href: 'https://substack.com/@ivanphilips', external: true },
-    folder:    { label: 'Assignments',   hint: 'click to open',      href: 'other-works.html?folder=Assignments' },
-    safe:      { label: 'Archive',       hint: 'choose version',     href: 'archive.html' },
-    pencil:     { label: 'WIP',           hint: 'click to open',      href: 'other-works.html?folder=WIP' },
-    paint:      { label: 'Artbook',       hint: 'coming soon',        status: 'soon', desc: 'Interactive Artbook sketches and paintings are coming soon.' },
+    reel:       { label: 'Videos',        hint: 'click to open',      href: 'video.html' },
+    clapboard:  { label: 'Short Films',   hint: 'Films and Shortfilms', href: 'video.html?folder=Short%20Films&play=Samsara' },
+    notes:      { label: 'Notes',         hint: 'read & leave notes', status: 'notes' },
+    photo:      { label: 'Images',        hint: 'open album preview', status: 'album', href: 'photography.html' },
+    idcard:     { label: 'About Me',      hint: 'click to open',      href: 'about.html' },
+    diary:      { label: 'Substack',      hint: 'click to open',      href: 'https://substack.com/@ivanphilips', external: true },
+    folder:     { label: 'Assignments',   hint: 'click to open',      href: 'assignments.html' },
+    safe:       { label: 'Archive',       hint: 'choose version',     href: 'archive.html' },
+    pencil:     { label: 'Sketches',      hint: 'drawings & studies', href: 'artwork.html#sketches' },
+    paint:      { label: 'Artwork',       hint: 'paintings & artbook', href: 'artwork.html' },
     pen:        { label: 'Written Works', hint: 'click to open',      href: 'writing.html' },
-    headphones: { label: 'Music',         hint: 'coming soon',        status: 'soon', desc: 'Playlists, scores, and sound experiments are coming soon.' },
-    comic:      { label: 'CSM',           hint: 'graphic novel',      href: 'other-works.html?folder=CSM' },
-    vinyl:      { label: 'Album Art',     hint: 'sleeves & posters',  href: 'other-works.html?folder=Album%20Art' },
+    headphones: { label: 'Music',         hint: 'listening room',     href: 'music.html' },
+    apps:       { label: 'Apps',          hint: 'tools & web toys',   href: 'apps.html' },
+    comic:      { label: 'CSM',           hint: 'graphic novel',      href: 'csm.html' },
+    vinyl:      { label: 'Album Art',     hint: 'sleeves & posters',  href: 'album-art.html' },
     thanks:     { label: 'Thank You',     hint: 'credits & notes',    href: 'special-thanks.html', direct: true }
   };
 
@@ -990,12 +991,14 @@
         : '';
       desc = siteData?.pages?.writing?.lede || 'Scripts, screenplays, and written stories.';
     } else if (key === 'pencil') {
-      kicker = 'Work In Progress';
-      const wipItems = (siteData?.other || []).filter(g => g.status === 'WIP').flatMap(g => (g.items || []).map(it => ({ ...it, folder: g.title }))).slice(0, 3);
-      bodyHtml = wipItems.length
-        ? trioHtml(wipItems.map(it => ({ img: it.cover || (!/\.pdf$/i.test(it.src || '') ? it.src : ''), badge: it.title, tag: it.folder, title: it.title, sub: it.folder })))
-        : '';
-      desc = 'CSM graphic novel studies, album art posters, and ongoing creative pieces.';
+      kicker = 'Drawings & Notebook';
+      bodyHtml = trioHtml([
+        { badge: 'Graphite', tag: 'Sketches', title: 'Observational', sub: 'Pencil studies' },
+        { badge: 'Fineliner', tag: 'Ink', title: 'Line Work', sub: 'Character notes' },
+        { badge: 'CSM', tag: 'Boards', title: 'Storyboards', sub: 'Sequential art' }
+      ]);
+      desc = 'Pencil drawings, notebook studies, and visual exploration plates.';
+      ctaLabel = 'Open Sketches →';
     } else if (key === 'folder') {
       kicker = 'Coursework';
       const asn = (siteData?.other || []).find(g => g.title === 'Assignments');
@@ -1004,6 +1007,16 @@
         ? trioHtml(items.map(it => ({ img: it.cover || '', badge: it.title, tag: 'PDF', title: it.title, sub: 'Assignments' })))
         : '';
       desc = asn?.desc || 'Academic assignments, research decks, and presentations.';
+      ctaLabel = 'Open Assignments →';
+    } else if (key === 'apps') {
+      kicker = 'Personal Tools';
+      bodyHtml = trioHtml([
+        { badge: 'Draw Studio', tag: 'Live', title: 'Sticky Notes', sub: 'Canvas + HSL' },
+        { badge: 'PDF Reader', tag: 'Live', title: 'Webreader', sub: 'Warm / Night' },
+        { badge: 'Next Up', tag: 'Slot', title: 'Web Toys', sub: 'Apps Launchpad' }
+      ]);
+      desc = 'Standalone web apps, interactive desk utilities, and creative software tools.';
+      ctaLabel = 'Open Apps →';
     } else if (key === 'idcard') {
       kicker = 'About Me';
       const a = siteData?.about || {};
@@ -1037,21 +1050,23 @@
       desc = 'Choose between the archived Website V1 spiral book and Website V2.';
       ctaLabel = 'Open Archive Vault →';
     } else if (key === 'paint') {
-      kicker = 'Under Construction';
+      kicker = 'Paintings & Studies';
       bodyHtml = trioHtml([
-        { badge: 'Sketches', tag: 'Soon', title: 'Studies', sub: 'Coming Soon' },
-        { badge: 'Paintings', tag: 'Soon', title: 'Color Work', sub: 'Coming Soon' },
-        { badge: 'Artbook', tag: 'WIP', title: 'Visuals', sub: 'In Progress' }
+        { badge: 'Paintings', tag: 'Canvas', title: 'Color Studies', sub: 'Artwork Wall' },
+        { badge: 'Illustrations', tag: 'Plates', title: 'Mood Frames', sub: 'Visual Studio' },
+        { badge: 'Artbook', tag: 'Series', title: 'Ongoing', sub: 'Exhibitions' }
       ]);
-      desc = item.desc;
+      desc = 'Personal artwork, brushwork studies, and artbook plates.';
+      ctaLabel = 'Open Artwork →';
     } else if (key === 'headphones') {
       kicker = 'Sound & Score';
       bodyHtml = trioHtml([
-        { badge: 'Playlists', tag: 'Soon', title: 'Curated', sub: 'Coming Soon' },
-        { badge: 'Sound Design', tag: 'Soon', title: 'Audio Studies', sub: 'Coming Soon' },
-        { badge: 'Music', tag: 'WIP', title: 'Tracks', sub: 'In Progress' }
+        { badge: 'Playlists', tag: 'Audio', title: 'Curated', sub: 'Listening Room' },
+        { badge: 'Sound Design', tag: 'Scores', title: 'Audio Studies', sub: 'Cues & Demos' },
+        { badge: 'Music', tag: 'Personal', title: 'Tracks', sub: 'Tape Deck' }
       ]);
-      desc = item.desc;
+      desc = 'Playlists, sound experiments, and musical sketches.';
+      ctaLabel = 'Open Music →';
     } else if (key === 'comic') {
       kicker = 'Graphic Novel';
       const csmGrp = (siteData?.other || []).find(g => g.title === 'CSM');

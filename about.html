@@ -3,22 +3,33 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f2f2ef">
+  <meta name="theme-color" content="#f7f4eb">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <title>About — Ivan Philips</title>
-  <meta name="description" content="About Ivan Philips — Communications Management & creative production.">
-  <link rel="preload" href="assets/v2.css?v=1" as="style">
-  <link rel="preload" href="assets/v2-pages.js?v=1" as="script">
-  <link rel="preload" href="content.json" as="fetch" crossorigin>
-  <link rel="preload" href="assets/fonts/Champagne___Limousines.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="preload" href="assets/fonts/PlayfairDisplay-Italic.ttf" as="font" type="font/ttf" crossorigin>
-  <script>(function(){try{var m=localStorage.getItem("ipmode")==="dark"?"dark":"light";document.documentElement.dataset.themeMode=m;var mc=document.querySelector('meta[name="theme-color"]');if(mc)mc.setAttribute("content",m==="dark"?"#070707":"#f2f2ef");}catch(_){}})();</script>
-  <link rel="stylesheet" href="assets/v2.css?v=1">
+  <meta name="description" content="Ivan Philips — Creative Storyteller, communications professional, and filmmaker.">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap">
+  <link rel="stylesheet" href="assets/worlds.css?v=2">
 </head>
-<body data-v2-page="about">
-  <header class="v2-hdr" id="v2Hdr"></header>
-  <main class="v2-main" id="v2Main"></main>
-  <noscript><p style="padding:2rem;font:18px Georgia,serif">Enable JavaScript to read About.</p></noscript>
-  <script src="assets/v2-pages.js?v=1"></script>
+<body class="world-ed" data-world="ed">
+  <header class="ed-hdr">
+    <div style="display:flex;align-items:center;gap:.7rem;flex-wrap:wrap">
+      <a href="index.html" class="world-pill">← Desk</a>
+      <strong style="font:700 1.05rem/1 'Playfair Display',Georgia,serif">Ivan Philips · Profile &amp; CV</strong>
+    </div>
+    <nav class="ed-nav" aria-label="Resume sections">
+      <a href="#edSummary">Summary</a>
+      <a href="#edEdu">Education</a>
+      <a href="#edGrp0">Work</a>
+      <a href="#edGrp4">Skills</a>
+    </nav>
+    <div style="display:flex;gap:.45rem;flex-wrap:wrap">
+      <a href="special-thanks.html" class="world-pill">Special Thanks</a>
+      <a href="archive.html" class="world-pill">Archive</a>
+    </div>
+  </header>
+  <main class="ed-wrap" id="edRoot"></main>
+  <noscript><p style="padding:2rem">Enable JavaScript to view About &amp; Resume.</p></noscript>
+  <script src="assets/worlds.js?v=2"></script>
 </body>
 </html>

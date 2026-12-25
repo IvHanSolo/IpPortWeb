@@ -2,23 +2,17 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f2f2ef">
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <title>Work &amp; Assignments — Ivan Philips</title>
-  <meta name="description" content="Academic assignments, CSM graphic novel studies, and album art posters by Ivan Philips.">
-  <link rel="preload" href="assets/v2.css?v=1" as="style">
-  <link rel="preload" href="assets/v2-pages.js?v=1" as="script">
-  <link rel="preload" href="content.json" as="fetch" crossorigin>
-  <link rel="preload" href="assets/fonts/Champagne___Limousines.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="preload" href="assets/fonts/PlayfairDisplay-Italic.ttf" as="font" type="font/ttf" crossorigin>
-  <script>(function(){try{var m=localStorage.getItem("ipmode")==="dark"?"dark":"light";document.documentElement.dataset.themeMode=m;var mc=document.querySelector('meta[name="theme-color"]');if(mc)mc.setAttribute("content",m==="dark"?"#070707":"#f2f2ef");}catch(_){}})();</script>
-  <link rel="stylesheet" href="assets/v2.css?v=1">
+  <title>Redirecting — Ivan Philips</title>
+  <meta http-equiv="refresh" content="0; url=assignments.html">
+  <script>
+    (function () {
+      var f = (new URLSearchParams(location.search).get('folder') || '').toLowerCase();
+      var dest = f === 'csm' ? 'csm.html' : f === 'album art' ? 'album-art.html' : f === 'wip' ? 'artwork.html' : 'assignments.html';
+      location.replace(dest);
+    })();
+  </script>
 </head>
-<body data-v2-page="other">
-  <header class="v2-hdr" id="v2Hdr"></header>
-  <main class="v2-main" id="v2Main"></main>
-  <noscript><p style="padding:2rem;font:18px Georgia,serif">Enable JavaScript to browse Work &amp; Assignments.</p></noscript>
-  <script src="assets/v2-pages.js?v=1"></script>
+<body>
+  <p>Redirecting... <a href="assignments.html">Assignments</a> · <a href="csm.html">CSM</a> · <a href="album-art.html">Album Art</a> · <a href="artwork.html">Artwork</a></p>
 </body>
 </html>

@@ -1,0 +1,535 @@
+/* Ivan Philips Portfolio V2 — Split Page Worlds Runtime */
+(() => {
+  const WORLD = document.body.dataset.world || '';
+  const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  const ytId = u => (String(u || '').match(/(?:youtu\.be\/|v=|embed\/)([\w-]{11})/) || [])[1] || '';
+  const ytEmbed = u => {
+    const id = ytId(u);
+    return id ? `https://www.youtube.com/embed/${id}?autoplay=0&rel=0` : u;
+  };
+  const ytThumb = o => (o.thumb || (ytId(o.embed) ? `https://i.ytimg.com/vi/${ytId(o.embed)}/hqdefault.jpg` : ''));
+
+  const loadedFonts = new Set();
+  const loadGFont = f => {
+    if (!f || loadedFonts.has(f)) return;
+    loadedFonts.add(f);
+    const l = document.createElement('link');
+    l.rel = 'stylesheet';
+    l.href = 'https://fonts.googleapis.com/css2?family=' + encodeURIComponent(f).replace(/%20/g, '+') + '&display=swap';
+    document.head.appendChild(l);
+  };
+
+  const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+  let pdfP = null;
+  const loadPdf = () => pdfP || (pdfP = new Promise((ok, no) => {
+    if (window.pdfjsLib) return ok(window.pdfjsLib);
+    const s = document.createElement('script');
+    s.src = PDFJS + 'pdf.min.js';
+    s.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js'; ok(window.pdfjsLib); };
+    s.onerror = no;
+    document.head.appendChild(s);
+  }));
+
+  /* ---- 1. Old-School YouTube (Videos & Short Films) ---- */
+  function initYouTube(data) {
+    const folders = data.video?.folders || [];
+    const all = folders.flatMap(f => (f.items || []).map(x => ({ ...x, folder: f.title })));
+    const scripts = data.writing?.items || [];
+    const qs = new URLSearchParams(location.search);
+    const qsFolder = qs.get('folder') || '';
+    const qsPlay = qs.get('play') || '';
+
+    let activeFolder = folders.find(f => f.title.toLowerCase() === qsFolder.toLowerCase())?.title || '';
+    const samsaraIdx = all.findIndex(v => /samsara/i.test(v.title));
+    let activeIdx = qsPlay
+      ? Math.max(0, all.findIndex(v => v.title.toLowerCase() === qsPlay.toLowerCase()))
+      : (activeFolder ? Math.max(0, all.findIndex(v => v.folder === activeFolder)) : (samsaraIdx >= 0 ? samsaraIdx : 0));
+    let searchQ = '';
+
+    const fakeThreads = {
+      Samsara: [
+        { user: '@CinephileRohan', color: '#cc181e', time: '2 years ago', text: 'The tension building up with Marathi dialogue feels super authentic.' },
+        { user: '@FilmClub_MUM', color: '#167ac6', time: '1 year ago', text: 'Clean pacing for a college short thriller — framing really sells the mood.' },
+        { user: '@AishaCut', color: '#2e7d32', time: '8 months ago', text: 'Came from the Written Works script link, cool seeing the adaptation side by side.' }
+      ],
+      default: [
+        { user: '@MayaFrames', color: '#6a1b9a', time: '6 months ago', text: 'Love the visual rhythm and editing choices on this piece.' },
+        { user: '@IndieLensIN', color: '#ef6c00', time: '3 months ago', text: 'Subscribed! Looking forward to seeing more film & production work.' }
+      ]
+    };
+    const extraComments = {};
+    const likedMap = {};
+
+    const root = document.getElementById('ytRoot');
+    const draw = () => {
+      const cur = all[activeIdx] || all[0];
+      if (!cur) return;
+      const filtered = all
+        .map((v, i) => ({ v, i }))
+        .filter(({ v }) => (!activeFolder || v.folder === activeFolder) && (!searchQ || `${v.title} ${v.desc || ''} ${v.folder}`.toLowerCase().includes(searchQ.toLowerCase())));
+
+      const comments = [...(extraComments[cur.title] || []), ...(fakeThreads[cur.title] || fakeThreads.default)];
+      const matchingScript = scripts.find(s => s.title.toLowerCase() === cur.title.toLowerCase());
+      const likes = 142 + (likedMap[cur.title] ? 1 : 0);
+
+      root.innerHTML = `
+        <div>
+          <div class="yt-stage"><iframe src="${esc(ytEmbed(cur.embed))}" title="${esc(cur.title)}" allowfullscreen></iframe></div>
+          <div class="yt-box">
+            <h1 class="yt-title">${esc(cur.title)}${cur.date ? ` (${esc(String(cur.date).slice(0, 4))})` : ''}</h1>
+            <div class="yt-meta-row">
+              <div class="yt-chan">
+                <img class="yt-avatar" src="images/profile.webp" alt="Ivan Philips">
+                <div><b style="display:block">Ivan Philips</b><span style="font-size:.78rem;color:#666">${esc(cur.folder)} · 14,820 views</span></div>
+                <span class="yt-sub-btn">Subscribed</span>
+              </div>
+              <div style="display:flex;gap:.45rem;flex-wrap:wrap">
+                <button type="button" id="ytLike" class="yt-act-btn${likedMap[cur.title] ? ' on' : ''}">👍 ${likes}</button>
+                ${matchingScript ? `<a class="yt-act-btn" href="writing.html?script=${encodeURIComponent(matchingScript.title)}">Read Script ↗</a>` : ''}
+              </div>
+            </div>
+            <p class="yt-desc">${esc(cur.desc || 'Audio-visual project by Ivan Philips.')}</p>
+          </div>
+          <div class="yt-box">
+            <b style="display:block;margin-bottom:.35rem">${comments.length} Comments</b>
+            <form id="ytCmtForm" class="yt-cmt-form">
+              <input id="ytCmtUser" type="text" placeholder="@YourHandle" maxlength="20" style="width:140px" required>
+              <input id="ytCmtText" type="text" placeholder="Add a public comment..." maxlength="140" style="flex:1;min-width:180px" required>
+              <button type="submit" class="yt-act-btn" style="background:#167ac6;color:#fff;border-color:#167ac6">Comment</button>
+            </form>
+            <div class="yt-cmt-list">
+              ${comments.map(c => `<div class="yt-cmt">
+                <span class="yt-cavatar" style="background:${c.color}">${esc(c.user.replace('@', '').slice(0, 1).toUpperCase())}</span>
+                <div><b style="font-size:.82rem">${esc(c.user)}</b> <span style="font-size:.75rem;color:#777">${esc(c.time)}</span><div style="margin-top:.15rem">${esc(c.text)}</div></div>
+              </div>`).join('')}
+            </div>
+          </div>
+        </div>
+        <aside>
+          <div class="yt-chips">
+            <button type="button" class="yt-chip${!activeFolder ? ' on' : ''}" data-yf="">All (${all.length})</button>
+            ${folders.map(f => `<button type="button" class="yt-chip${activeFolder === f.title ? ' on' : ''}" data-yf="${esc(f.title)}">${esc(f.title)}</button>`).join('')}
+          </div>
+          <div class="yt-box" style="margin-top:0">
+            <b style="display:block;margin-bottom:.6rem;font-size:.88rem;color:#555">${searchQ ? `Search Results (${filtered.length})` : 'Up Next Queue'}</b>
+            <div class="yt-next-list">
+              ${filtered.length ? filtered.map(({ v, i }) => `<button type="button" class="yt-next-item${i === activeIdx ? ' on' : ''}" data-yidx="${i}">
+                <img src="${esc(ytThumb(v))}" alt="${esc(v.title)}">
+                <div><b>${esc(v.title)}</b><span>${esc(v.folder)}</span></div>
+              </button>`).join('') : '<p style="color:#777;margin:0">No matching videos.</p>'}
+            </div>
+          </div>
+        </aside>`;
+
+      document.getElementById('ytLike').onclick = () => { likedMap[cur.title] = !likedMap[cur.title]; draw(); };
+      document.getElementById('ytCmtForm').onsubmit = e => {
+        e.preventDefault();
+        const u = document.getElementById('ytCmtUser').value.trim();
+        const t = document.getElementById('ytCmtText').value.trim();
+        if (!u || !t) return;
+        extraComments[cur.title] = [{ user: u.startsWith('@') ? u : '@' + u, color: '#37474f', time: 'Just now', text: t }, ...(extraComments[cur.title] || [])];
+        draw();
+      };
+      root.querySelectorAll('[data-yf]').forEach(b => b.onclick = () => { activeFolder = b.dataset.yf; draw(); });
+      root.querySelectorAll('[data-yidx]').forEach(b => b.onclick = () => { activeIdx = +b.dataset.yidx; draw(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+    };
+
+    const searchInput = document.getElementById('ytSearchIn');
+    const searchForm = document.getElementById('ytSearchForm');
+    if (searchInput) searchInput.oninput = () => { searchQ = searchInput.value.trim(); draw(); };
+    if (searchForm) searchForm.onsubmit = e => { e.preventDefault(); searchQ = searchInput.value.trim(); draw(); };
+    draw();
+  }
+
+  /* ---- 2. Noire Scroll-Reveal Graphic Novel (CSM) ---- */
+  function initCsm(data) {
+    const grp = (data.other || []).find(g => g.title === 'CSM');
+    const items = grp?.items || [];
+    const teaser = items[0] || { title: 'CSM', src: 'images/csm/csm-teaser.webp', desc: grp?.desc || '' };
+    const notes = items[1] || { title: 'Concept Notes', src: 'images/csm/csm-concept-notes.webp', desc: '' };
+
+    document.getElementById('csmRoot').innerHTML = `
+      <section class="csm-hero" id="csmTop">
+        <div>
+          <p style="margin:0 0 .8rem;color:#f87171;letter-spacing:.22em;text-transform:uppercase;font-size:.78rem">Detective Noire · Graphic Novel</p>
+          <img class="csm-title-img" src="${esc(teaser.src)}" alt="${esc(teaser.title)}">
+          <h1 class="csm-h1">CSM</h1>
+          <p style="max-width:52ch;margin:0 auto 1.2rem;color:rgba(241,236,225,.75)">${esc(teaser.desc || grp?.desc || '')}</p>
+          <a href="#csmStory" class="world-pill" style="background:#b91c1c;border-color:#b91c1c;color:#fff">↓ Scroll Case File</a>
+        </div>
+      </section>
+      <section class="csm-band" id="csmStory">
+        <div class="csm-split">
+          <div class="csm-sticky">
+            <p style="color:#f87171;text-transform:uppercase;letter-spacing:.14em;font-size:.75rem;margin:0 0 .4rem">01 · Case Dossier</p>
+            <h2 style="margin:0 0 .8rem;font:400 clamp(1.8rem,4vw,2.8rem)/1.05 'Anton',sans-serif;text-transform:uppercase">An Ongoing 5-Year Collaboration</h2>
+            <p style="color:rgba(241,236,225,.78)">Written by Ivan Philips and illustrated by Soumitra Lovalekar. As you scroll down this page, panels, scene boards, and visual beats unfold progressively.</p>
+          </div>
+          <div>
+            <article class="csm-panel csm-reveal">
+              <img src="${esc(teaser.src)}" alt="CSM Title Artwork">
+              <p style="margin:.65rem 0 0;font-size:.86rem;color:rgba(241,236,225,.72)"><b>Title Card:</b> Setting the monochrome noir atmosphere and detective tone.</p>
+            </article>
+            <article class="csm-panel csm-reveal">
+              <img src="${esc(notes.src)}" alt="${esc(notes.title)}">
+              <p style="margin:.65rem 0 0;font-size:.86rem;color:rgba(241,236,225,.72)"><b>${esc(notes.title)}:</b> ${esc(notes.desc || 'Storyboards, character sheets, and scene notes pinned during development.')}</p>
+            </article>
+          </div>
+        </div>
+      </section>
+      <section class="csm-band" id="csmCredits">
+        <p style="color:#f87171;text-transform:uppercase;letter-spacing:.14em;font-size:.75rem;margin:0 0 .5rem">02 · Creative Team</p>
+        <h2 style="margin:0 0 1rem;font:400 2rem/1.1 'Anton',sans-serif;text-transform:uppercase">Credits &amp; Related Worlds</h2>
+        <div style="display:flex;flex-wrap:wrap;gap:.75rem">
+          <a href="album-art.html" class="world-pill">Album Art Player →</a>
+          <a href="artwork.html" class="world-pill">Artwork →</a>
+          <a href="writing.html" class="world-pill">Written Works →</a>
+        </div>
+      </section>`;
+
+    const menuBtn = document.getElementById('csmMenuBtn');
+    const drawer = document.getElementById('csmDrawer');
+    const closeBtn = document.getElementById('csmDrawerClose');
+    if (menuBtn && drawer) {
+      menuBtn.onclick = () => { drawer.hidden = false; };
+      closeBtn.onclick = () => { drawer.hidden = true; };
+      drawer.querySelectorAll('a').forEach(a => a.onclick = () => { drawer.hidden = true; });
+    }
+
+    const bar = document.getElementById('csmBar');
+    window.addEventListener('scroll', () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      if (bar && max > 0) bar.style.width = Math.min(100, (window.scrollY / max) * 100) + '%';
+    });
+
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(en => { if (en.isIntersecting) en.target.classList.add('shown'); });
+    }, { threshold: 0.15 });
+    document.querySelectorAll('.csm-reveal').forEach(el => io.observe(el));
+  }
+
+  /* ---- 3. Spotify / Music Player (Album Art) ---- */
+  function initAlbumPlayer(data) {
+    const grp = (data.other || []).find(g => g.title === 'Album Art');
+    const albums = grp?.items || [];
+    let alIdx = 0;
+    let trackIdx = 0;
+    let playing = false;
+
+    const railList = document.getElementById('spotRailList');
+    const canvas = document.getElementById('spotCanvas');
+    const bar = document.getElementById('spotBar');
+
+    const draw = () => {
+      const al = albums[alIdx];
+      if (!al) return;
+      loadGFont(al.font);
+      const pal = al.palette && al.palette.length ? al.palette : ['#2d3a4b', '#121212', '#1db954'];
+      const tracks = Array.isArray(al.tracks) && al.tracks.length ? al.tracks : [al.title];
+      if (trackIdx >= tracks.length) trackIdx = 0;
+
+      canvas.style.background = `linear-gradient(180deg, ${pal[0]}55 0%, #121212 340px)`;
+      railList.innerHTML = albums.map((a, i) => `
+        <button type="button" class="spot-rail-btn${i === alIdx ? ' on' : ''}" data-sal="${i}">
+          <img src="${esc(a.thumb || a.src)}" alt="${esc(a.title)}">
+          <div style="min-width:0"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(a.title)}</b><span style="font-size:.74rem;opacity:.65">${esc(a.date || 'Concept')}</span></div>
+        </button>`).join('');
+
+      canvas.innerHTML = `
+        <div class="spot-hero">
+          <img class="spot-cover" src="${esc(al.src)}" alt="${esc(al.title)}">
+          <div style="min-width:0;flex:1">
+            <span style="text-transform:uppercase;font-size:.74rem;letter-spacing:.14em;color:#b3b3b3">Concept Album Sleeve${al.date ? ` · ${esc(al.date)}` : ''}</span>
+            <h1 style="margin:.25rem 0 .35rem;font-size:clamp(2rem,4.5vw,3.4rem);line-height:1.05${al.font ? `;font-family:'${esc(al.font)}',Georgia,serif` : ''}">${esc(al.title)}</h1>
+            <p style="margin:0;color:#d4d4d4">${esc(al.artist || 'Ivan Philips')} · ${tracks.length} tracks · Custom Typeface: ${esc(al.font || 'System')}</p>
+            <div class="spot-swatches">${pal.map(c => `<i style="background:${esc(c)}" title="${esc(c)}"></i>`).join('')}</div>
+          </div>
+        </div>
+        <p style="color:#b3b3b3;max-width:65ch;margin:1rem 0">${esc(al.desc || '')}</p>
+        <div class="spot-tracks">
+          ${tracks.map((tr, k) => `<button type="button" class="spot-row${k === trackIdx ? ' on' : ''}" data-str="${k}">
+            <span>${k === trackIdx && playing ? '♫' : k + 1}</span>
+            <span>${esc(tr)}</span>
+            <span style="color:#9a9a9a;font-variant-numeric:tabular-nums">0${2 + (k % 3)}:${String(12 + ((k * 17) % 45)).padStart(2, '0')}</span>
+          </button>`).join('')}
+        </div>
+        <h2 style="margin:1.5rem 0 .9rem;font-size:1.15rem">All Concept Covers (${albums.length})</h2>
+        <div class="spot-grid">
+          ${albums.map((a, i) => `<button type="button" class="spot-card${i === alIdx ? ' on' : ''}" data-sal="${i}">
+            <img src="${esc(a.thumb || a.src)}" alt="${esc(a.title)}">
+            <b style="display:block;font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(a.title)}</b>
+            <span style="font-size:.78rem;color:#9a9a9a">${esc(a.artist || 'Ivan Philips')}</span>
+          </button>`).join('')}
+        </div>`;
+
+      bar.innerHTML = `
+        <div style="display:flex;align-items:center;gap:.75rem;min-width:0;flex:1">
+          <img src="${esc(al.thumb || al.src)}" alt="" style="width:46px;height:46px;border-radius:4px;object-fit:cover;flex:none">
+          <div style="min-width:0;flex:1"><b style="display:block;font-size:.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(tracks[trackIdx])}</b><span style="display:block;font-size:.75rem;color:#a3a3a3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(al.title)} · ${esc(al.artist || 'Ivan Philips')}</span></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:.85rem;flex:none">
+          <button type="button" id="spotPrev" style="font-size:1rem">⏮</button>
+          <button type="button" id="spotPlay" style="width:34px;height:34px;border-radius:50%;background:#1db954;color:#000;font-weight:800;display:grid;place-items:center">${playing ? '❚❚' : '▶'}</button>
+          <button type="button" id="spotNext" style="font-size:1rem">⏭</button>
+        </div>
+        <div class="spot-bar-extra" style="display:flex;align-items:center;gap:.5rem;flex:none">
+          <a href="photography.html" class="world-pill" style="font-size:.76rem;padding:.28rem .7rem">Images →</a>
+        </div>`;
+
+      document.querySelectorAll('[data-sal]').forEach(b => b.onclick = () => { alIdx = +b.dataset.sal; trackIdx = 0; draw(); });
+      document.querySelectorAll('[data-str]').forEach(b => b.onclick = () => { trackIdx = +b.dataset.str; playing = true; draw(); });
+      document.getElementById('spotPlay').onclick = () => { playing = !playing; draw(); };
+      document.getElementById('spotPrev').onclick = () => { alIdx = (alIdx - 1 + albums.length) % albums.length; trackIdx = 0; draw(); };
+      document.getElementById('spotNext').onclick = () => { alIdx = (alIdx + 1) % albums.length; trackIdx = 0; draw(); };
+    };
+    draw();
+  }
+
+  /* ---- 4. Online Webreader (Written Works) ---- */
+  function initWebreader(data) {
+    const items = data.writing?.items || [];
+    const qsScript = new URLSearchParams(location.search).get('script') || '';
+    let activeIdx = qsScript ? Math.max(0, items.findIndex(x => x.title.toLowerCase() === qsScript.toLowerCase())) : 0;
+    let rTheme = 'warm';
+    let fontSize = 17;
+
+    const drawer = document.getElementById('rdrDrawer');
+    const docEl = document.getElementById('rdrDoc');
+
+    const draw = () => {
+      document.body.dataset.rtheme = rTheme;
+      const cur = items[activeIdx];
+      if (!cur) return;
+
+      document.getElementById('rdrDrawerList').innerHTML = items.map((it, i) => `
+        <button type="button" data-ridx="${i}" style="display:block;width:100%;text-align:left;padding:.55rem .65rem;border-radius:6px;margin-bottom:.35rem;border:1px solid rgba(128,128,128,.22);background:${i === activeIdx ? 'rgba(194,65,12,.14)' : 'transparent'}">
+          <b style="display:block">${esc(it.title)}</b>
+          <small style="opacity:.7">${esc((it.tags || []).join(' · '))}</small>
+        </button>`).join('');
+
+      docEl.style.fontSize = fontSize + 'px';
+      docEl.innerHTML = `
+        <p style="margin:0;color:#c2410c;font:600 .78rem/1 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.14em">${esc((cur.tags || []).join(' · '))}</p>
+        <h1 style="margin:.35rem 0 .6rem;font-size:clamp(2rem,5vw,3.1rem);line-height:1.08">${esc(cur.title)}</h1>
+        <p style="margin:0 0 1rem;opacity:.82">${esc(cur.desc || '')}</p>
+        <div style="display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1.25rem;font-family:system-ui,sans-serif">
+          ${cur.pdf ? `<a class="world-pill" href="${esc(cur.pdf)}" download>Download PDF</a>` : ''}
+          ${cur.watch ? `<a class="world-pill" href="video.html?play=${encodeURIComponent(cur.title)}">Watch Film ↗</a>` : ''}
+          <a class="world-pill" href="https://substack.com/@ivanphilips" target="_blank" rel="noopener">Substack ↗</a>
+        </div>
+        <div class="rdr-pages" id="rdrPages"><p style="opacity:.7">Loading script pages inline...</p></div>`;
+
+      drawer.querySelectorAll('[data-ridx]').forEach(b => {
+        b.onclick = () => { activeIdx = +b.dataset.ridx; drawer.classList.remove('open'); draw(); window.scrollTo({ top: 0 }); };
+      });
+
+      const pagesEl = document.getElementById('rdrPages');
+      if (cur.pdf) {
+        loadPdf().then(lib => lib.getDocument({ url: cur.pdf, disableRange: true, disableStream: true }).promise)
+          .then(async pdf => {
+            if (!pagesEl.isConnected) return;
+            pagesEl.innerHTML = '';
+            const w = Math.min(pagesEl.clientWidth || 720, 760);
+            const dpr = Math.min(2, window.devicePixelRatio || 1);
+            for (let p = 1; p <= pdf.numPages; p++) {
+              if (!pagesEl.isConnected) return;
+              const page = await pdf.getPage(p);
+              const vp0 = page.getViewport({ scale: 1 });
+              const vp = page.getViewport({ scale: (w / vp0.width) * dpr });
+              const c = document.createElement('canvas');
+              c.width = vp.width;
+              c.height = vp.height;
+              pagesEl.appendChild(c);
+              await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+            }
+          })
+          .catch(() => {
+            if (pagesEl.isConnected) pagesEl.innerHTML = `<iframe src="${esc(cur.pdf)}" style="width:100%;height:78dvh;border:0;border-radius:6px"></iframe>`;
+          });
+      }
+    };
+
+    document.getElementById('rdrDrawerBtn').onclick = () => drawer.classList.toggle('open');
+    document.getElementById('rdrDrawerClose').onclick = () => drawer.classList.remove('open');
+    document.querySelectorAll('[data-rth]').forEach(b => b.onclick = () => { rTheme = b.dataset.rth; draw(); });
+    document.getElementById('rdrSmall').onclick = () => { fontSize = Math.max(14, fontSize - 2); docEl.style.fontSize = fontSize + 'px'; };
+    document.getElementById('rdrBig').onclick = () => { fontSize = Math.min(24, fontSize + 2); docEl.style.fontSize = fontSize + 'px'; };
+    draw();
+  }
+
+  /* ---- 5. Editorial Magazine (About Me) ---- */
+  function initEditorialAbout(data) {
+    const a = data.about || {};
+    const body = data.pages?.about?.body || '';
+    const renderEntry = e => `<div style="margin-bottom:1.1rem">
+      <b style="display:block;font-size:1.02rem">${esc(e.role)}</b>
+      <span style="font-size:.9rem;color:#555">${[e.org, e.when].filter(Boolean).map(esc).join(' · ')}</span>
+      ${e.note ? `<p style="margin:.25rem 0 0;color:#555;font-size:.92rem">${esc(e.note)}</p>` : ''}
+      ${(e.points || []).length ? `<ul style="margin:.35rem 0 0;padding-left:1.15rem;color:#333">${e.points.map(pt => `<li>${esc(pt)}</li>`).join('')}</ul>` : ''}
+    </div>`;
+
+    document.getElementById('edRoot').innerHTML = `
+      <aside class="ed-side">
+        <img src="${esc(a.photo || 'images/profile.webp')}" alt="Ivan Philips">
+        <div class="ed-accent" style="font-weight:700;font-size:.86rem;letter-spacing:.04em;text-transform:uppercase">${esc(a.headline || '')}</div>
+        <p style="margin:.55rem 0 .85rem;font-size:.92rem">${esc(a.brief || '')}</p>
+        <div style="border-top:1px solid rgba(20,20,19,.15);padding-top:.7rem;font-size:.85rem;display:grid;gap:.35rem">
+          <div><b>Email:</b> <a href="mailto:${esc(a.email || '')}" style="text-decoration:underline">${esc(a.email || '')}</a></div>
+          <div><b>Phone:</b> <a href="tel:${esc(String(a.phone || '').replace(/[^+\d]/g, ''))}" style="text-decoration:underline">${esc(a.phone || '')}</a></div>
+          <div><b>Instagram:</b> <a href="https://instagram.com/${esc(String(a.instagram || '').replace('@', ''))}" target="_blank" rel="noopener" style="text-decoration:underline">@${esc(String(a.instagram || '').replace('@', ''))}</a></div>
+          <div><b>Location:</b> ${esc(a.location || '')}</div>
+        </div>
+      </aside>
+      <div>
+        <section id="edSummary">
+          <p style="text-transform:uppercase;letter-spacing:.14em;font-size:.76rem;color:#1d4ed8;margin:0 0 .35rem">Profile</p>
+          <h1 style="margin:0 0 .8rem;font:400 clamp(2.4rem,5vw,4rem)/.98 'Playfair Display',Georgia,serif">Ivan Philips</h1>
+          <p style="font-size:1.08rem;line-height:1.7;margin:0">${esc(body)}</p>
+        </section>
+        <section class="ed-sec" id="edEdu"><h2>Education</h2>${(a.education || []).map(renderEntry).join('')}</section>
+        ${(a.work || []).map((g, i) => `<section class="ed-sec" id="edGrp${i}">
+          <h2>${esc(g.title)}</h2>
+          ${(g.items || []).map(renderEntry).join('')}
+          ${(g.tags || []).length ? `<div style="display:flex;flex-wrap:wrap;gap:.45rem">${g.tags.map(t => `<span style="padding:.25rem .72rem;border:1px solid #141413;border-radius:999px;font-size:.84rem;background:#fff">${esc(t)}</span>`).join('')}</div>` : ''}
+        </section>`).join('')}
+      </div>`;
+  }
+
+  /* ---- 6. Typographic Dedication Wall (Special Thanks) ---- */
+  function initDedicationThanks(data) {
+    const items = data.thanks || [];
+    const groups = [];
+    let cur = null, sub = null;
+    items.forEach(it => {
+      if (it.h) { cur = { title: it.h, rows: [], subs: [] }; sub = null; groups.push(cur); }
+      else if (it.n && it.g && !it.r) { sub = { title: it.n, rows: [] }; cur.subs.push(sub); }
+      else if (it.n) { (sub || cur).rows.push(it); }
+    });
+    document.getElementById('dedMain').innerHTML = groups.map(grp => `
+      <section class="ded-sec" id="ded-${esc(grp.title.toLowerCase())}">
+        <h2>${esc(grp.title)}</h2>
+        ${grp.rows.length ? `<div class="ded-grid">${grp.rows.map(r => `<article class="ded-card"><h3>${esc(r.n)}</h3>${r.r ? `<p>${esc(r.r)}</p>` : ''}</article>`).join('')}</div>` : ''}
+        ${grp.subs.map(s => `<h3 style="margin:1.5rem 0 .8rem;font:400 1.4rem/1.1 'CF Kenjiro',Georgia,serif;color:#9a7b4f">${esc(s.title)}</h3>
+          <div class="ded-grid">${s.rows.map(r => `<article class="ded-card"><h3>${esc(r.n)}</h3>${r.r ? `<p>${esc(r.r)}</p>` : ''}</article>`).join('')}</div>`).join('')}
+      </section>`).join('') + `
+      <section class="ded-sec" id="ded-type">
+        <h2>Typeface Credits</h2>
+        <div class="ded-grid">
+          <article class="ded-card"><h3>Kenjiro (CF Kenjiro Demo)</h3><p>Indotype (Creatifont Studios)</p></article>
+          <article class="ded-card"><h3>Logreto (Logreto Demo)</h3><p>Ghina Luthfiarieska — Font Liner (Fontliner)</p></article>
+        </div>
+      </section>`;
+  }
+
+  /* ---- 7. Academic Coursework Dossier (Assignments) ---- */
+  function initAssignments(data) {
+    const grp = (data.other || []).find(g => g.title === 'Assignments');
+    const items = grp?.items || [];
+    const root = document.getElementById('asgnList');
+    const modal = document.getElementById('asgnModal');
+    const modalTitle = document.getElementById('asgnModalTitle');
+    const modalPages = document.getElementById('asgnModalPages');
+    const modalDl = document.getElementById('asgnModalDl');
+
+    root.innerHTML = items.map((it, idx) => `
+      <article class="asgn-row">
+        ${it.cover ? `<img src="${esc(it.cover)}" alt="${esc(it.title)}">` : `<div style="width:170px;height:122px;border-radius:4px;background:#ece9f5;display:grid;place-items:center;font-weight:700;color:#5b21b6">PDF</div>`}
+        <div>
+          <span style="font:600 .74rem/1 'Courier Prime',monospace;text-transform:uppercase;letter-spacing:.12em;color:#5b21b6">Dossier 0${idx + 1} · Coursework</span>
+          <h2 style="margin:.25rem 0 .35rem;font:400 1.45rem/1.12 'Playfair Display',Georgia,serif">${esc(it.title)}</h2>
+          <p style="margin:0;color:#4e4a59;font-size:.94rem">${esc(it.desc || '')}</p>
+        </div>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+          <button type="button" class="world-pill" data-asgn-read="${idx}" style="background:#5b21b6;border-color:#5b21b6;color:#fff">Read PDF</button>
+          <a class="world-pill" href="${esc(it.src)}" download>Download</a>
+        </div>
+      </article>`).join('');
+
+    root.querySelectorAll('[data-asgn-read]').forEach(btn => {
+      btn.onclick = () => {
+        const it = items[+btn.dataset.asgnRead];
+        if (!it) return;
+        modalTitle.textContent = it.title;
+        modalDl.href = it.src;
+        modalPages.innerHTML = '<p style="color:#555">Rendering document pages...</p>';
+        modal.hidden = false;
+        loadPdf()
+          .then(lib => lib.getDocument({ url: it.src, disableRange: true, disableStream: true }).promise)
+          .then(async pdf => {
+            if (modal.hidden) return;
+            modalPages.innerHTML = '';
+            const w = Math.min(modalPages.clientWidth || 780, 860);
+            for (let p = 1; p <= pdf.numPages; p++) {
+              if (modal.hidden) return;
+              const page = await pdf.getPage(p);
+              const vp0 = page.getViewport({ scale: 1 });
+              const vp = page.getViewport({ scale: w / vp0.width });
+              const c = document.createElement('canvas');
+              c.width = vp.width;
+              c.height = vp.height;
+              c.style.cssText = 'width:100%;height:auto;display:block;margin-bottom:1rem;border-radius:4px;box-shadow:0 4px 16px rgba(0,0,0,.1)';
+              modalPages.appendChild(c);
+              await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+            }
+          })
+          .catch(() => {
+            modalPages.innerHTML = `<iframe src="${esc(it.src)}" style="width:100%;height:72dvh;border:0"></iframe>`;
+          });
+      };
+    });
+
+    const closeBtn = document.getElementById('asgnModalClose');
+    if (closeBtn) closeBtn.onclick = () => { modal.hidden = true; modalPages.innerHTML = ''; };
+    if (modal) modal.onclick = e => { if (e.target === modal) { modal.hidden = true; modalPages.innerHTML = ''; } };
+  }
+
+  /* ---- 8. Listening Room (Music) ---- */
+  function initMusic() {
+    const cues = [
+      { title: 'Late Night Tape Loop 01', tag: 'Demo · Sound Experiment', dur: '02:48', desc: 'Placeholder slot for original ambient soundscapes, demos, and vocal takes.' },
+      { title: 'Scene Underscore — Noir Sketch', tag: 'Score Study', dur: '03:15', desc: 'Placeholder slot for film score cues and rhythmic experiments.' },
+      { title: 'Curated Playlists & Influences', tag: 'Listening Log', dur: '—', desc: 'Ready to embed Spotify / SoundCloud / audio files cleanly in this listening room.' }
+    ];
+    let cur = 0;
+    let spinning = false;
+    const eq = document.getElementById('musEq');
+    const titleEl = document.getElementById('musTitle');
+    const descEl = document.getElementById('musDesc');
+    const btnEl = document.getElementById('musToggle');
+    const listEl = document.getElementById('musTracks');
+
+    const draw = () => {
+      const c = cues[cur];
+      titleEl.textContent = c.title;
+      descEl.textContent = c.desc;
+      eq.classList.toggle('paused', !spinning);
+      btnEl.textContent = spinning ? '❚❚ Pause Visualizer' : '▶ Test Deck Visualizer';
+      listEl.innerHTML = cues.map((item, i) => `
+        <button type="button" class="mus-track${i === cur ? ' on' : ''}" data-mtrack="${i}">
+          <span style="color:#e11d48;font-weight:700">${i === cur && spinning ? '♫' : `0${i + 1}`}</span>
+          <span><b style="display:block">${esc(item.title)}</b><small style="color:#9ca3af">${esc(item.tag)}</small></span>
+          <span style="color:#9ca3af;font-family:monospace">${esc(item.dur)}</span>
+        </button>`).join('');
+      listEl.querySelectorAll('[data-mtrack]').forEach(b => b.onclick = () => { cur = +b.dataset.mtrack; spinning = true; draw(); });
+    };
+    btnEl.onclick = () => { spinning = !spinning; draw(); };
+    draw();
+  }
+
+  fetch('content.json')
+    .then(r => r.json())
+    .then(data => {
+      if (WORLD === 'yt') initYouTube(data);
+      else if (WORLD === 'csm') initCsm(data);
+      else if (WORLD === 'spot') initAlbumPlayer(data);
+      else if (WORLD === 'reader') initWebreader(data);
+      else if (WORLD === 'ed') initEditorialAbout(data);
+      else if (WORLD === 'ded') initDedicationThanks(data);
+      else if (WORLD === 'asgn') initAssignments(data);
+      else if (WORLD === 'mus') initMusic();
+    })
+    .catch(() => {
+      if (WORLD === 'mus') initMusic();
+    });
+})();

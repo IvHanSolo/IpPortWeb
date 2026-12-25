@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f4f2ec">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <title>Assignments — Ivan Philips</title>
+  <meta name="description" content="Academic coursework, film analyses, design dockets, and screenplays by Ivan Philips.">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=DM+Sans:wght@400;500;700&family=Playfair+Display:wght@400;700&display=swap">
+  <link rel="stylesheet" href="assets/worlds.css?v=2">
+</head>
+<body class="world-asgn" data-world="asgn">
+  <header class="asgn-hdr">
+    <div style="display:flex;align-items:center;gap:.7rem;flex-wrap:wrap">
+      <a href="index.html" class="world-pill">← Desk</a>
+      <strong style="font:700 1.05rem/1 'Playfair Display',Georgia,serif">Coursework &amp; Dossiers</strong>
+    </div>
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+      <a href="writing.html" class="world-pill">Written Works</a>
+      <a href="video.html" class="world-pill">Videos</a>
+    </div>
+  </header>
+  <main class="asgn-main">
+    <section class="asgn-hero">
+      <p style="margin:0;font:700 .76rem/1 'Courier Prime',monospace;text-transform:uppercase;letter-spacing:.14em;color:#5b21b6">Academic Archive</p>
+      <h1>Assignments</h1>
+      <p style="margin:0;color:#4e4a59;max-width:60ch">Film colour studies, screenplays, analysis decks, and design dockets completed across college and communications coursework.</p>
+    </section>
+    <section class="asgn-list" id="asgnList"></section>
+  </main>
+  <div class="asgn-modal" id="asgnModal" hidden>
+    <div class="asgn-modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:1rem;flex-wrap:wrap">
+        <strong id="asgnModalTitle" style="font:700 1.2rem/1.2 'Playfair Display',Georgia,serif">Document</strong>
+        <div style="display:flex;gap:.5rem">
+          <a id="asgnModalDl" class="world-pill" href="#" download>Download PDF</a>
+          <button type="button" id="asgnModalClose" class="world-pill">Close ×</button>
+        </div>
+      </div>
+      <div id="asgnModalPages"></div>
+    </div>
+  </div>
+  <script src="assets/worlds.js?v=2"></script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0b0d">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <title>CSM — Graphic Novel — Ivan Philips</title>
+  <meta name="description" content="CSM — Detective Noire Graphic Novel written by Ivan Philips and illustrated by Soumitra Lovalekar.">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Courier+Prime:wght@400;700&display=swap">
+  <link rel="stylesheet" href="assets/worlds.css?v=2">
+</head>
+<body class="world-csm" data-world="csm">
+  <div class="csm-progress" id="csmBar"></div>
+  <nav class="csm-float-nav" aria-label="CSM navigation">
+    <a href="index.html" class="world-pill">← Desk</a>
+    <button type="button" id="csmMenuBtn" class="world-pill">≡ Chapters</button>
+  </nav>
+  <div class="csm-drawer" id="csmDrawer" hidden>
+    <div style="text-align:center;display:grid;gap:1.1rem">
+      <button type="button" id="csmDrawerClose" class="world-pill" style="justify-self:center">Close ×</button>
+      <a href="#csmTop" style="font:400 2rem/1.1 'Anton',sans-serif;text-transform:uppercase">00 · Title Card</a>
+      <a href="#csmStory" style="font:400 2rem/1.1 'Anton',sans-serif;text-transform:uppercase">01 · Case Dossier &amp; Panels</a>
+      <a href="#csmCredits" style="font:400 2rem/1.1 'Anton',sans-serif;text-transform:uppercase">02 · Creative Team</a>
+      <a href="artwork.html" class="world-pill" style="justify-self:center">Artwork Wall →</a>
+    </div>
+  </div>
+  <main id="csmRoot"></main>
+  <script src="assets/worlds.js?v=2"></script>
+</body>
+</html>

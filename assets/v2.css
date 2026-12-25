@@ -222,6 +222,11 @@ html[data-theme-mode="dark"] .desk-item:focus-visible{
 .desk-item:hover .thanks-inner,.desk-item:focus-visible .thanks-inner{transform:translateY(-6px)}
 .desk-item:hover .thanks-spark,.desk-item:focus-visible .thanks-spark{opacity:1;transform:scale(1)}
 
+/* Apps window pop & cursor click */
+.app-pop,.app-cursor{transition:transform .34s cubic-bezier(.22,1,.36,1)}
+.desk-item:hover .app-pop,.desk-item:focus-visible .app-pop{transform:translateY(-3px) scale(1.03)}
+.desk-item:hover .app-cursor,.desk-item:focus-visible .app-cursor{transform:translate(-5px,-4px) scale(1.08)}
+
 /* Center Welcome */
 .welcome-hub{
   position:absolute;left:50%;top:49%;transform:translate(-50%,-50%);
@@ -305,8 +310,9 @@ html[data-theme-mode="dark"] .desk-item:focus-visible{
   .desk-item[data-key="diary"]{right:3%!important;top:19.5%!important;width:60px!important;height:52px!important}
   .desk-item[data-key="headphones"]{right:3%!important;top:31%!important;width:58px!important;height:54px!important}
   .desk-item[data-key="pencil"]{left:7%!important;bottom:25%!important;width:32px!important;height:80px!important}
-  .desk-item[data-key="vinyl"]{left:39%!important;bottom:24%!important;width:62px!important;height:54px!important}
-  .desk-item[data-key="thanks"]{right:6%!important;bottom:25%!important;width:62px!important;height:50px!important}
+  .desk-item[data-key="vinyl"]{left:36%!important;bottom:24.5%!important;width:58px!important;height:50px!important}
+  .desk-item[data-key="apps"]{right:24%!important;bottom:24.5%!important;top:auto!important;width:52px!important;height:48px!important}
+  .desk-item[data-key="thanks"]{right:4%!important;bottom:25%!important;width:60px!important;height:48px!important}
   .desk-item[data-key="paint"]{left:8%!important;bottom:4%!important;width:34px!important;height:84px!important}
   .desk-item[data-key="pen"]{left:30%!important;bottom:3%!important;width:34px!important;height:82px!important}
   .desk-item[data-key="folder"]{right:23%!important;bottom:3%!important;width:58px!important;height:50px!important}

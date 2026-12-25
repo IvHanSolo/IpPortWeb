@@ -155,8 +155,62 @@ body.world-reader[data-rtheme="white"] .rdr-drawer{background:#f7f7f5;color:#111
 body.world-reader[data-rtheme="night"] .rdr-drawer{background:#1d1c1a;color:#eee}
 .rdr-drawer.open{transform:none}
 .rdr-doc{max-width:760px;margin:0 auto;padding:2.2rem clamp(1rem,3vw,2rem) 4rem}
+.rdr-doc.is-library{max-width:960px}
 .rdr-pages{display:grid;gap:1.5rem;margin-top:1.5rem}
 .rdr-pages canvas{width:100%;height:auto;border-radius:4px;box-shadow:0 8px 28px rgba(0,0,0,.14);background:#fff}
+
+/* Library Bookshelf with Standing Spines */
+.lib-head{text-align:center;margin-bottom:2rem}
+.lib-head h1{margin:.3rem 0 .4rem;font:400 clamp(2.2rem,5vw,3.4rem)/1 "Newsreader",Georgia,serif}
+.lib-head p{margin:0;opacity:.75;font-size:1rem}
+.lib-stage{
+  margin:1.8rem auto 0;padding:2.2rem clamp(.75rem,3vw,2rem) 0;
+  border-radius:12px;border:1px solid rgba(120,100,80,.18);
+  background:radial-gradient(circle at 50% 0%,rgba(194,65,12,.06),transparent 70%);
+}
+.lib-shelf{
+  display:flex;align-items:flex-end;justify-content:center;gap:clamp(.45rem,1.4vw,1.1rem);
+  padding:0 .5rem;min-height:345px;
+}
+.lib-spine{
+  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+  width:var(--sw,68px);height:var(--sh,320px);padding:.85rem .35rem;border-radius:4px 4px 2px 2px;
+  background:linear-gradient(90deg,rgba(255,255,255,.16) 0%,transparent 16%,transparent 82%,rgba(0,0,0,.28) 100%),var(--sc,#5c1922);
+  color:#f8f3e8;box-shadow:-4px 0 12px rgba(0,0,0,.22),4px 0 10px rgba(0,0,0,.14);
+  transition:transform .28s cubic-bezier(.22,1,.36,1),box-shadow .28s ease;
+  flex-shrink:0;
+}
+.lib-spine:hover,.lib-spine:focus-visible{
+  transform:translateY(-14px) rotate(-1.5deg);
+  box-shadow:-6px 14px 24px rgba(0,0,0,.35);
+  outline:2px solid #c2410c;outline-offset:2px;
+}
+.lib-band{width:72%;height:2px;background:rgba(248,233,192,.48);border-radius:2px;flex:none}
+.lib-num{font:700 .7rem/1 "Courier Prime",monospace;letter-spacing:.1em;opacity:.82}
+.lib-title{
+  writing-mode:vertical-rl;transform:rotate(180deg);
+  font:700 clamp(.98rem,1.8vw,1.24rem)/1.1 "Newsreader",Georgia,serif;
+  letter-spacing:.04em;text-align:center;flex:1;display:flex;align-items:center;justify-content:center;
+  padding:.4rem 0;white-space:nowrap;overflow:hidden;
+}
+.lib-author{font:600 .62rem/1 system-ui,sans-serif;letter-spacing:.14em;opacity:.72;text-transform:uppercase}
+.lib-ledge{
+  height:18px;border-radius:4px;margin:0 -4px;
+  background:linear-gradient(180deg,#8b623f 0%,#5f4025 100%);
+  box-shadow:0 12px 22px rgba(0,0,0,.25);
+}
+body.world-reader[data-rtheme="night"] .lib-ledge{background:linear-gradient(180deg,#3d3026 0%,#241c16 100%)}
+.lib-preview{
+  margin:1.75rem auto 0;max-width:600px;padding:1.1rem 1.3rem;border-radius:10px;
+  border:1px solid rgba(120,100,80,.22);background:rgba(255,255,255,.45);
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.85rem;
+}
+body.world-reader[data-rtheme="night"] .lib-preview{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.14)}
+@media(max-width:580px){
+  .lib-stage{padding:1.25rem .45rem 0}
+  .lib-shelf{min-height:275px;gap:.4rem}
+  .lib-spine{width:calc(var(--sw,64px) * .76);height:calc(var(--sh,310px) * .8);padding:.65rem .2rem}
+}
 
 /* ============ 5. ABOUT: SPLIT EDITORIAL MAGAZINE ============ */
 body.world-ed{margin:0;background:#f7f4eb;color:#141413;font:15px/1.6 "DM Sans",system-ui,sans-serif}

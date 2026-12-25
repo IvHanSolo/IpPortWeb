@@ -327,27 +327,100 @@
     draw();
   }
 
-  /* ---- 4. Online Webreader (Written Works) ---- */
+  /* ---- 4. Online Library & Webreader (Written Works) ---- */
   function initWebreader(data) {
     const items = data.writing?.items || [];
     const qsScript = new URLSearchParams(location.search).get('script') || '';
-    let activeIdx = qsScript ? Math.max(0, items.findIndex(x => x.title.toLowerCase() === qsScript.toLowerCase())) : 0;
+    const qsIdx = qsScript ? items.findIndex(x => x.title.toLowerCase() === qsScript.toLowerCase()) : -1;
+    let activeIdx = qsIdx >= 0 ? qsIdx : 0;
+    let viewMode = qsIdx >= 0 ? 'reader' : 'shelf';
+    let focusIdx = 0;
     let rTheme = 'warm';
     let fontSize = 17;
 
+    const spineStyles = [
+      { bg: '#5e1a24', w: 72, h: 336 },
+      { bg: '#1d3c34', w: 62, h: 308 },
+      { bg: '#22314a', w: 68, h: 326 },
+      { bg: '#734a22', w: 58, h: 294 },
+      { bg: '#27262c', w: 66, h: 318 }
+    ];
+
     const drawer = document.getElementById('rdrDrawer');
     const docEl = document.getElementById('rdrDoc');
+    const backShelfBtn = document.getElementById('rdrBackShelf');
+    const smallBtn = document.getElementById('rdrSmall');
+    const bigBtn = document.getElementById('rdrBig');
+
+    const updatePreview = idx => {
+      const box = document.getElementById('libPreview');
+      const it = items[idx];
+      if (!box || !it) return;
+      box.innerHTML = `
+        <div style="min-width:0;flex:1">
+          <div style="font:600 .72rem/1 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.12em;color:#c2410c">${esc((it.tags || []).join(' · ') || 'Script')}</div>
+          <strong style="display:block;font-size:1.2rem;margin:.2rem 0">${esc(it.title)}</strong>
+          <p style="margin:0;font-size:.9rem;opacity:.8">${esc(it.desc || '')}</p>
+        </div>
+        <button type="button" class="world-pill" id="libOpenBtn" style="background:#c2410c;border-color:#c2410c;color:#fff">Read ${esc(it.title)} →</button>`;
+      document.getElementById('libOpenBtn').onclick = () => { activeIdx = idx; viewMode = 'reader'; draw(); window.scrollTo({ top: 0 }); };
+    };
 
     const draw = () => {
       document.body.dataset.rtheme = rTheme;
-      const cur = items[activeIdx];
-      if (!cur) return;
+      const inReader = viewMode === 'reader';
+      if (backShelfBtn) backShelfBtn.hidden = !inReader;
+      if (smallBtn) smallBtn.hidden = !inReader;
+      if (bigBtn) bigBtn.hidden = !inReader;
+      docEl.classList.toggle('is-library', !inReader);
 
       document.getElementById('rdrDrawerList').innerHTML = items.map((it, i) => `
-        <button type="button" data-ridx="${i}" style="display:block;width:100%;text-align:left;padding:.55rem .65rem;border-radius:6px;margin-bottom:.35rem;border:1px solid rgba(128,128,128,.22);background:${i === activeIdx ? 'rgba(194,65,12,.14)' : 'transparent'}">
+        <button type="button" data-ridx="${i}" style="display:block;width:100%;text-align:left;padding:.55rem .65rem;border-radius:6px;margin-bottom:.35rem;border:1px solid rgba(128,128,128,.22);background:${inReader && i === activeIdx ? 'rgba(194,65,12,.14)' : 'transparent'}">
           <b style="display:block">${esc(it.title)}</b>
           <small style="opacity:.7">${esc((it.tags || []).join(' · '))}</small>
         </button>`).join('');
+
+      drawer.querySelectorAll('[data-ridx]').forEach(b => {
+        b.onclick = () => { activeIdx = +b.dataset.ridx; viewMode = 'reader'; drawer.classList.remove('open'); draw(); window.scrollTo({ top: 0 }); };
+      });
+
+      if (!inReader) {
+        docEl.style.fontSize = '16px';
+        docEl.innerHTML = `
+          <div class="lib-head">
+            <p style="margin:0;color:#c2410c;font:600 .76rem/1 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.16em">Scripts &amp; Stories</p>
+            <h1>Written Works Library</h1>
+            <p>Pull any spine off the shelf to open its pages.</p>
+          </div>
+          <div class="lib-stage">
+            <div class="lib-shelf" role="list" aria-label="Book spines">
+              ${items.map((it, i) => {
+                const st = spineStyles[i % spineStyles.length];
+                return `<button type="button" class="lib-spine" role="listitem" data-spine="${i}" style="--sc:${st.bg};--sw:${st.w}px;--sh:${st.h}px" aria-label="Open ${esc(it.title)}">
+                  <span class="lib-band"></span>
+                  <span class="lib-num">0${i + 1}</span>
+                  <span class="lib-title">${esc(it.title)}</span>
+                  <span class="lib-band"></span>
+                  <span class="lib-author">I.P.</span>
+                </button>`;
+              }).join('')}
+            </div>
+            <div class="lib-ledge" aria-hidden="true"></div>
+          </div>
+          <div class="lib-preview" id="libPreview"></div>`;
+
+        updatePreview(focusIdx);
+        docEl.querySelectorAll('[data-spine]').forEach(sp => {
+          const i = +sp.dataset.spine;
+          sp.onmouseenter = () => { focusIdx = i; updatePreview(i); };
+          sp.onfocus = () => { focusIdx = i; updatePreview(i); };
+          sp.onclick = () => { activeIdx = i; viewMode = 'reader'; draw(); window.scrollTo({ top: 0 }); };
+        });
+        return;
+      }
+
+      const cur = items[activeIdx];
+      if (!cur) return;
 
       docEl.style.fontSize = fontSize + 'px';
       docEl.innerHTML = `
@@ -360,10 +433,6 @@
           <a class="world-pill" href="https://substack.com/@ivanphilips" target="_blank" rel="noopener">Substack ↗</a>
         </div>
         <div class="rdr-pages" id="rdrPages"><p style="opacity:.7">Loading script pages inline...</p></div>`;
-
-      drawer.querySelectorAll('[data-ridx]').forEach(b => {
-        b.onclick = () => { activeIdx = +b.dataset.ridx; drawer.classList.remove('open'); draw(); window.scrollTo({ top: 0 }); };
-      });
 
       const pagesEl = document.getElementById('rdrPages');
       if (cur.pdf) {
@@ -391,11 +460,12 @@
       }
     };
 
+    if (backShelfBtn) backShelfBtn.onclick = () => { viewMode = 'shelf'; draw(); window.scrollTo({ top: 0 }); };
     document.getElementById('rdrDrawerBtn').onclick = () => drawer.classList.toggle('open');
     document.getElementById('rdrDrawerClose').onclick = () => drawer.classList.remove('open');
     document.querySelectorAll('[data-rth]').forEach(b => b.onclick = () => { rTheme = b.dataset.rth; draw(); });
-    document.getElementById('rdrSmall').onclick = () => { fontSize = Math.max(14, fontSize - 2); docEl.style.fontSize = fontSize + 'px'; };
-    document.getElementById('rdrBig').onclick = () => { fontSize = Math.min(24, fontSize + 2); docEl.style.fontSize = fontSize + 'px'; };
+    if (smallBtn) smallBtn.onclick = () => { fontSize = Math.max(14, fontSize - 2); docEl.style.fontSize = fontSize + 'px'; };
+    if (bigBtn) bigBtn.onclick = () => { fontSize = Math.min(24, fontSize + 2); docEl.style.fontSize = fontSize + 'px'; };
     draw();
   }
 
